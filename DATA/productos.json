@@ -1,0 +1,68 @@
+[
+  {
+    "id": "jean-01",
+    "nombre": "Jean Mom Classic Celeste Nevado",
+    "categoria": "mom",
+    "precio": 24500,
+    "etiqueta": "TOP VENTAS",
+    "imagen": "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=800&q=80",
+    "video": "",
+    "descripcion": "Denim 100% algodón rígido, tiro alto. Corte Mom clásico que estiliza cintura y cadera.",
+    "stock": { "34": 6, "36": 12, "38": 15, "40": 10, "42": 8, "44": 4, "46": 0, "48": 0 }
+  },
+  {
+    "id": "jean-02",
+    "nombre": "Jean Wide Leg Azul Vintage",
+    "categoria": "wide",
+    "precio": 27900,
+    "etiqueta": "NUEVO",
+    "imagen": "https://images.unsplash.com/photo-1582418702059-97ebafb35d09?auto=format&fit=crop&w=800&q=80",
+    "video": "",
+    "descripcion": "Pierna ancha caída fluida, tiro súper alto. Ideal para looks urbanos y de noche.",
+    "stock": { "34": 4, "36": 10, "38": 14, "40": 14, "42": 9, "44": 6, "46": 3, "48": 2 }
+  },
+  {
+    "id": "jean-03",
+    "nombre": "Jean Cargo Denim Negro Lavado",
+    "categoria": "oxford",
+    "precio": 29500,
+    "etiqueta": "TENDENCIA",
+    "imagen": "https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=800&q=80",
+    "video": "",
+    "descripcion": "6 bolsillos funcionales con costuras a tono. Denim semi-rígido de gran calce.",
+    "stock": { "34": 0, "36": 8, "38": 11, "40": 12, "42": 10, "44": 5, "46": 4, "48": 0 }
+  },
+  {
+    "id": "jean-04",
+    "nombre": "Jean Oxford Elastizado Azul Oscuro",
+    "categoria": "oxford",
+    "precio": 26000,
+    "etiqueta": "CLÁSICO",
+    "imagen": "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=800&q=80",
+    "video": "",
+    "descripcion": "Denim con 2% de elastano, calce ajustado hasta la rodilla y botamanga acampanada.",
+    "stock": { "34": 5, "36": 9, "38": 12, "40": 15, "42": 11, "44": 8, "46": 5, "48": 4 }
+  },
+  {
+    "id": "jean-05",
+    "nombre": "Jean Baggy Gris Gastado",
+    "categoria": "wide",
+    "precio": 28400,
+    "etiqueta": "DROP 2026",
+    "imagen": "https://images.unsplash.com/photo-1551854838-212c50b4c184?auto=format&fit=crop&w=800&q=80",
+    "video": "",
+    "descripcion": "Corte holgado relajado con lavado localizado. Súper cómodo y resistente.",
+    "stock": { "34": 3, "36": 7, "38": 10, "40": 9, "42": 7, "44": 6, "46": 2, "48": 0 }
+  },
+  {
+    "id": "jean-06",
+    "nombre": "Short Mom Ruedo Desflecado",
+    "categoria": "shorts",
+    "precio": 18500,
+    "etiqueta": "VERANO",
+    "imagen": "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=800&q=80",
+    "video": "",
+    "descripcion": "Short tiro alto en denim rígido celeste claro con terminación desflecada.",
+    "stock": { "34": 10, "36": 14, "38": 18, "40": 16, "42": 12, "44": 8, "46": 4, "48": 2 }
+  }
+]

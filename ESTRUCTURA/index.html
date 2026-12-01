@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- [EDITAR ACÁ] Cambiá el nombre de tu marca y descripción para Google -->
+  <title>DENIM FEMME | Jeans de Mujer Mayorista CABA</title>
+  <meta name="description" content="Jeans exclusivos de mujer. Envíos en CABA a partir de 10 unidades." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <!-- Tipografía moderna desde Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ================= HEADER PRINCIPAL ================= -->
+  <header class="header">
+    <div class="header-top container">
+      <!-- Buscador izquierda -->
+      <div class="header-left">
+        <button id="searchToggle" class="icon-btn" aria-label="Buscar">
+          🔍 <span>Buscar</span>
+        </button>
+      </div>
+
+      <!-- Logo centrado -->
+      <a href="#inicio" class="logo">
+        <!-- [EDITAR ACÁ] Podés reemplazar este texto por <img src="assets/logo.png" alt="Mi Marca"> -->
+        <span class="logo-accent">✦</span> DENIM FEMME
+      </a>
+
+      <!-- Cuenta Admin + Carrito derecha -->
+      <div class="header-right">
+        <button id="adminBtn" class="icon-btn">👤 <span>Admin</span></button>
+        <button id="cartBtn" class="cart-trigger">
+          🛒 <span id="cartCount" class="badge">0</span>
+          <span id="cartTotalNav">$0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de búsqueda desplegable -->
+    <div id="searchBar" class="search-bar hidden">
+      <div class="container search-inner">
+        <input type="text" id="searchInput" placeholder="Buscar por modelo (ej: Mom, Wide Leg, Cargo, Oxford)..." />
+        <button id="closeSearch" class="icon-btn">✕</button>
+      </div>
+    </div>
+
+    <!-- Navegación de categorías -->
+    <nav class="main-nav">
+      <ul class="nav-list container">
+        <li><a href="#catalogo" class="nav-link" data-cat="todos">TODOS LOS JEANS</a></li>
+        <li><a href="#catalogo" class="nav-link" data-cat="mom">MOM &amp; STRAIGHT</a></li>
+        <li><a href="#catalogo" class="nav-link" data-cat="wide">WIDE LEG &amp; BAGGY</a></li>
+        <li><a href="#catalogo" class="nav-link" data-cat="oxford">OXFORD &amp; CARGO</a></li>
+        <li><a href="#catalogo" class="nav-link" data-cat="shorts">SHORTS DENIM</a></li>
+        <li><button id="sizeGuideBtn" class="nav-link btn-link">GUÍA DE TALLES</button></li>
+        <li><a href="#envios" class="nav-link highlight-nav">MAYORISTA CABA (MIN. 10)</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ================= FRANJA PROMO CON CUENTA REGRESIVA ================= -->
+  <section class="promo-bar">
+    <div class="container promo-inner">
+      <div class="promo-text">
+        <!-- [EDITAR ACÁ] Texto de tu promoción o lanzamiento -->
+        <span class="promo-pill">SOLO MUJER • NUEVA TEMPORADA</span>
+        <h2>¡DROP MAYORISTA! <span>ENVÍOS EN CABA DESDE 10 JEANS</span></h2>
+        <p>Armá tu curva surtida en modelos y talles del 34 al 48.</p>
+      </div>
+      <div class="countdown-wrapper">
+        <span class="countdown-label">LA PROMO TERMINA EN</span>
+        <div class="countdown-grid">
+          <div class="cd-box"><span id="cd-days">00</span><small>DÍAS</small></div>
+          <div class="cd-box"><span id="cd-hours">00</span><small>HORAS</small></div>
+          <div class="cd-box"><span id="cd-mins">00</span><small>MINUTOS</small></div>
+          <div class="cd-box"><span id="cd-secs">00</span><small>SEGUNDOS</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HERO SLIDER PRINCIPAL ================= -->
+  <section id="inicio" class="hero">
+    <div class="hero-slides">
+      <!-- Slide 1 -->
+      <!-- [EDITAR ACÁ] Cambiá la imagen de fondo por tu banner en assets/banners/banner1.jpg -->
+      <div class="hero-slide active" style="background-image: linear-gradient(90deg, rgba(0,0,0,0.75) 35%, rgba(0,0,0,0.15)), url('https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=1600&q=80');">
+        <div class="container hero-content">
+          <p class="hero-kicker">COLECCIÓN DENIM MUJER</p>
+          <h1>CALCE REAL.<br><span>ACTITUD PURA.</span></h1>
+          <p class="hero-sub">Denim rígido y elastizado de primera calidad. Pedido mínimo de 10 unidades para envíos en toda CABA.</p>
+          <a href="#catalogo" class="btn-primary">VER CATÁLOGO</a>
+        </div>
+      </div>
+
+      <!-- Slide 2 -->
+      <!-- [EDITAR ACÁ] Cambiá por assets/banners/banner2.jpg -->
+      <div class="hero-slide" style="background-image: linear-gradient(90deg, rgba(0,0,0,0.75) 35%, rgba(0,0,0,0.15)), url('https://images.unsplash.com/photo-1582418702059-97ebafb35d09?auto=format&fit=crop&w=1600&q=80');">
+        <div class="container hero-content">
+          <p class="hero-kicker">STOCK EN TIEMPO REAL</p>
+          <h1>ARMÁ TU CURVA<br><span>EN 2 CLICS</span></h1>
+          <p class="hero-sub">Elegí modelos surtidos, mirá el video del calce real y coordiná envío por zona dentro de CABA.</p>
+          <a href="#catalogo" class="btn-primary">EXPLORAR MODELOS</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-controls">
+      <button id="prevSlide" aria-label="Anterior">❮</button>
+      <span id="slideCounter">1/2</span>
+      <button id="nextSlide" aria-label="Siguiente">❯</button>
+    </div>
+  </section>
+
+  <!-- ================= CATÁLOGO Y FILTROS ================= -->
+  <main id="catalogo" class="container catalog-section">
+    <div class="catalog-header">
+      <div>
+        <h2>CATÁLOGO JEANS MUJER</h2>
+        <p class="muted">Pasá el mouse por los modelos con 🎬 para ver el video del calce.</p>
+      </div>
+
+      <div class="catalog-filters">
+        <div class="filter-pills">
+          <button class="filter-btn active" data-cat="todos">Todos</button>
+          <button class="filter-btn" data-cat="mom">Mom</button>
+          <button class="filter-btn" data-cat="wide">Wide Leg</button>
+          <button class="filter-btn" data-cat="oxford">Oxford / Cargo</button>
+          <button class="filter-btn" data-cat="shorts">Shorts</button>
+        </div>
+
+        <div class="filter-selects">
+          <select id="sizeFilter" aria-label="Filtrar por talle">
+            <option value="todos">Todos los talles</option>
+            <option value="34">Talle 34</option>
+            <option value="36">Talle 36</option>
+            <option value="38">Talle 38</option>
+            <option value="40">Talle 40</option>
+            <option value="42">Talle 42</option>
+            <option value="44">Talle 44</option>
+            <option value="46">Talle 46</option>
+            <option value="48">Talle 48</option>
+          </select>
+
+          <select id="sortSelect" aria-label="Ordenar productos">
+            <option value="destacados">Destacados</option>
+            <option value="menor">Menor precio</option>
+            <option value="mayor">Mayor precio</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acá JavaScript inyecta las tarjetas desde productos.json -->
+    <div id="productGrid" class="product-grid"></div>
+  </main>
+
+  <!-- ================= SECCIÓN ENVÍOS CABA ================= -->
+  <section id="envios" class="shipping-info">
+    <div class="container">
+      <h2 class="section-title">ENVÍOS EXCLUSIVOS EN CABA (MÍNIMO 10 JEANS)</h2>
+      <div class="shipping-cards">
+        <div class="ship-card">
+          <h3>📦 Compra Mínima</h3>
+          <p>Podés combinar modelos, lavados y talles como quieras. El mínimo para despachar pedidos es de <strong>10 unidades</strong>.</p>
+        </div>
+        <div class="ship-card">
+          <h3>🚚 Tarifas por Zona CABA</h3>
+          <!-- [EDITAR ACÁ] Ajustá barrios y precios según tu cadetería -->
+          <p>Centro / Flores / Caballito: <strong>$4.500</strong><br>
+             Palermo / Belgrano / Recoleta: <strong>$5.500</strong><br>
+             Devoto / Urquiza / Liniers / Sur: <strong>$6.500</strong></p>
+        </div>
+        <div class="ship-card">
+          <h3>💳 Medios de Pago</h3>
+          <!-- [EDITAR ACÁ] Colocá tus medios de pago y alias -->
+          <p>Transferencia bancaria, Mercado Pago o efectivo contra entrega en CABA. Alias: <strong>TU.ALIAS.AQUI</strong></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <!-- [EDITAR ACÁ] Nombre y bajada de tu marca -->
+        <h3 class="logo"><span class="logo-accent">✦</span> DENIM FEMME</h3>
+        <p class="muted">Fabricación propia de jeans de mujer en Buenos Aires. Calidad, calce y tendencia.</p>
+      </div>
+      <div>
+        <h4>CONTACTO</h4>
+        <!-- [EDITAR ACÁ] Tu WhatsApp, Email y Dirección en CABA -->
+        <p>📱 WhatsApp: +54 9 11 0000-0000</p>
+        <p>📧 Email: ventas@tumarca.com.ar</p>
+        <p>📍 Showroom: Av. Avellaneda XXXX, Flores, CABA</p>
+      </div>
+      <div>
+        <h4>REDES SOCIALES</h4>
+        <!-- [EDITAR ACÁ] Reemplazá los links por tu Instagram y TikTok reales -->
+        <p><a href="https://instagram.com/tu_usuario_ig" target="_blank" rel="noopener">Instagram: @tu_usuario_ig</a></p>
+        <p><a href="https://tiktok.com/@tu_usuario_tiktok" target="_blank" rel="noopener">TikTok: @tu_usuario_tiktok</a></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <!-- [EDITAR ACÁ] Tu marca -->
+      <p>© 2026 DENIM FEMME - Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <!-- ================= DRAWER DEL CARRITO ================= -->
+  <div id="cartOverlay" class="overlay hidden"></div>
+  <aside id="cartDrawer" class="cart-drawer">
+    <div class="cart-header">
+      <h3>TU PEDIDO MAYORISTA</h3>
+      <button id="closeCart" class="icon-btn">✕</button>
+    </div>
+
+    <!-- Barra de progreso mínimo 10 jeans -->
+    <div class="min-order-box">
+      <p id="minQtyText">Sumá 10 jeans para habilitar el envío en CABA.</p>
+      <div class="progress-track">
+        <div id="minQtyBar" class="progress-fill" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <div id="cartItems" class="cart-items"></div>
+
+    <div class="cart-footer">
+      <div class="caba-selector">
+        <label for="cabaZone">Zona de envío (Solo CABA):</label>
+        <select id="cabaZone">
+          <option value="0" data-label="Retiro por Showroom (Flores)">Retiro por Showroom Flores ($0)</option>
+          <option value="4500" data-label="CABA Zona 1 (Flores, Caballito, Almagro, Boedo)">Zona 1: Flores / Caballito / Almagro ($4.500)</option>
+          <option value="5500" data-label="CABA Zona 2 (Palermo, Recoleta, Belgrano, Colegiales)">Zona 2: Palermo / Belgrano / Recoleta ($5.500)</option>
+          <option value="5800" data-label="CABA Zona 3 (Microcentro, San Telmo, Puerto Madero)">Zona 3: Centro / San Telmo / P. Madero ($5.800)</option>
+          <option value="6500" data-label="CABA Zona 4 (Devoto, Urquiza, Liniers, Mataderos, Barracas)">Zona 4: Devoto / Urquiza / Liniers / Sur ($6.500)</option>
+        </select>
+      </div>
+
+      <div class="totals">
+        <div><span>Subtotal jeans:</span><strong id="cartSubtotal">$0</strong></div>
+        <div><span>Envío CABA:</span><strong id="cartShipping">$0</strong></div>
+        <div class="grand-total"><span>TOTAL:</span><strong id="cartFinalTotal">$0</strong></div>
+      </div>
+
+      <button id="checkoutBtn" class="btn-primary full-width" disabled>
+        FINALIZAR PEDIDO POR WHATSAPP
+      </button>
+      <button id="clearCartBtn" class="btn-secondary full-width">Vaciar carrito</button>
+    </div>
+  </aside>
+
+  <!-- ================= MODAL DETALLE DE PRODUCTO (FOTO + VIDEO) ================= -->
+  <div id="productModal" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <button id="closeProductModal" class="modal-close">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL GUÍA DE TALLES INTERACTIVA ================= -->
+  <div id="sizeModal" class="modal hidden">
+    <div class="modal-card">
+      <button id="closeSizeModal" class="modal-close">✕</button>
+      <h3>GUÍA DE TALLES &amp; CALCULADORA</h3>
+      <p class="muted">Ingresá tus medidas en centímetros para saber tu talle ideal:</p>
+      <div class="calc-grid">
+        <input type="number" id="calcCintura" placeholder="Cintura (ej: 70 cm)" />
+        <input type="number" id="calcCadera" placeholder="Cadera (ej: 96 cm)" />
+        <button id="calcSizeBtn" class="btn-primary">CALCULAR TALLE</button>
+      </div>
+      <p id="calcResult" class="calc-result"></p>
+      <table class="size-table">
+        <thead>
+          <tr><th>Talle</th><th>Cintura (cm)</th><th>Cadera (cm)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>34</td><td>60 - 64</td><td>86 - 90</td></tr>
+          <tr><td>36</td><td>65 - 68</td><td>91 - 94</td></tr>
+          <tr><td>38</td><td>69 - 72</td><td>95 - 98</td></tr>
+          <tr><td>40</td><td>73 - 76</td><td>99 - 102</td></tr>
+          <tr><td>42</td><td>77 - 80</td><td>103 - 106</td></tr>
+          <tr><td>44</td><td>81 - 85</td><td>107 - 111</td></tr>
+          <tr><td>46</td><td>86 - 90</td><td>112 - 116</td></tr>
+          <tr><td>48</td><td>91 - 95</td><td>117 - 122</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ================= MODAL ADMIN RÁPIDO (GENERADOR DE PRODUCTO) ================= -->
+  <div id="adminModal" class="modal hidden">
+    <div class="modal-card">
+      <button id="closeAdminModal" class="modal-close">✕</button>
+      <h3>PANEL ADMINISTRADOR</h3>
+
+      <div id="adminLoginBox">
+        <p class="muted">Ingresá tu PIN de administrador para cargar un nuevo jean.</p>
+        <input type="password" id="adminPinInput" placeholder="PIN (por defecto: 1234)" />
+        <button id="adminLoginBtn" class="btn-primary full-width">INGRESAR</button>
+      </div>
+
+      <div id="adminPanelBox" class="hidden">
+        <p class="muted">Completá los datos para previsualizar en vivo y generar el bloque para <code>productos.json</code>:</p>
+        <form id="adminForm" class="admin-form">
+          <input type="text" id="admNombre" placeholder="Nombre del jean (ej: Jean Mom Cristal)" required />
+          <select id="admCat">
+            <option value="mom">Mom</option>
+            <option value="wide">Wide Leg</option>
+            <option value="oxford">Oxford / Cargo</option>
+            <option value="shorts">Shorts</option>
+          </select>
+          <input type="number" id="admPrecio" placeholder="Precio (ej: 26500)" required />
+          <input type="text" id="admImg" placeholder="Ruta imagen (ej: assets/img/jean7_frente.jpg)" required />
+          <input type="text" id="admVid" placeholder="Ruta video opcional (ej: assets/video/jean7_calce.mp4)" />
+          <textarea id="admDesc" placeholder="Descripción corta (tela, tiro, calce)"></textarea>
+          <button type="submit" class="btn-primary full-width">AGREGAR A VISTA Y GENERAR JSON</button>
+        </form>
+        <pre id="jsonOutput" class="json-output hidden"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= EXTRAS FLOTANTES (IGUAL A LA REFERENCIA) ================= -->
+  <div class="rating-badge">5.0 ★ <span>+420 clientas en CABA</span></div>
+
+  <div id="cookieBar" class="cookie-bar">
+    <span>Al navegar este sitio aceptás el uso de cookies para mejorar tu experiencia de compra.</span>
+    <button id="acceptCookies">Entendido</button>
+  </div>
+
+  <a id="whatsappFloat" class="whatsapp-float" href="#" target="_blank" rel="noopener" aria-label="Consultar por WhatsApp">
+    💬
+  </a>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
