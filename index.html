@@ -15,14 +15,21 @@
   <!-- ================= PANTALLA DE ACCESO OBLIGATORIO CON GOOGLE ================= -->
   <div id="googleGate" class="auth-gate">
     <div class="auth-card">
+      <button id="closeGateBtn" class="gate-close hidden" title="Seguir mirando">✕</button>
       <div class="auth-brand">MORENA<span>DENIM</span></div>
-      <span class="auth-pill">EXCLUSIVO MAYORISTAS &amp; CLIENTAS CABA</span>
-      <h2>Ingresá con Google para ver el catálogo y precios</h2>
-      <p>Tu cuenta queda registrada automáticamente para armar pedidos y recibir envíos en CABA.</p>
+      <span class="auth-pill">MAYORISTA JEANS MUJER • CABA</span>
+      <h2 id="gateTitle">Ingresá para comprar y armar tu pedido</h2>
+      <p id="gateDesc">Iniciá sesión con Google en un clic para agregar prendas al carrito o entrá como invitado solo para ver el catálogo.</p>
 
       <!-- Botón oficial de Google -->
       <div id="googleBtnContainer" class="google-btn-wrap"></div>
-      <p id="googleStatusMsg" class="auth-hint">Conectando con Google...</p>
+      <p id="googleStatusMsg" class="auth-hint">Cargando acceso de Google...</p>
+
+      <div class="gate-divider"><span>o también podés</span></div>
+
+      <button id="guestEnterBtn" class="btn-guest full-width">
+        👀 ENTRAR COMO INVITADO (SOLO MIRAR)
+      </button>
     </div>
   </div>
 

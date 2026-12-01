@@ -2,19 +2,9 @@ const CONFIG = {
   // [EDITAR ACÁ] Tu número de WhatsApp (Argentina CABA: 54911...)
   whatsapp: "5491100000000",
   nombreMarca: "MORENA",
-
-  // Debe SUPERAR esta cantidad para habilitar envío a toda CABA (11, 12, 100, 1000, 10000...)
-  superarCantidadJeans: 10,
-
-  // Poné false si querés que la gente entre a mirar sin pedir Google todavía
-  requerirGoogle: true,
-
-  // [EDITAR ACÁ] Poné TU Gmail exacto. SOLO este correo verá el botón Admin:
+  superarCantidadJeans: 10, // Debe superar 10 (11, 12, 100, 1000, 10000...)
   adminEmail: "andysandovalruiz@gmail.com",
-
-  // Tu ID de cliente oficial de Google Cloud:
   googleClientId: "996924824103-q5t0h75mmeth16vahbc785874ifavcf1.apps.googleusercontent.com",
-
   apiUrl: window.location.protocol.startsWith("http")
     ? `${window.location.origin}/api`
     : "http://localhost:3000/api"
@@ -23,6 +13,7 @@ const CONFIG = {
 let productos = [];
 let carrito = JSON.parse(localStorage.getItem("carrito_morena")) || [];
 let usuarioActual = JSON.parse(localStorage.getItem("usuario_morena")) || null;
+let modoInvitado = sessionStorage.getItem("invitado_morena") === "1";
 let filtroCategoria = "todos";
 let filtroTalle = "todos";
 let ordenActual = "destacados";
@@ -30,7 +21,7 @@ let textoBusqueda = "";
 
 document.addEventListener("DOMContentLoaded", async () => {
   verificarSesion();
-  if (CONFIG.requerirGoogle) inicializarGoogleLogin();
+  inicializarGoogleLogin();
   configurarWhatsAppFlotante();
   iniciarSliderFluido();
   configurarMegaMenu();
@@ -39,7 +30,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   actualizarCarritoUI();
 });
 
-// ================= SESIÓN CON GOOGLE + REGISTRO EN BD =================
+// ================= SESIÓN CON GOOGLE O MODO INVITADO =================
 function inicializarGoogleLogin() {
   const timer = setInterval(() => {
     if (window.google && google.accounts && google.accounts.id) {
@@ -67,6 +58,8 @@ async function manejarRespuestaGoogle(response) {
     foto: payload.picture
   };
 
+  modoInvitado = false;
+  sessionStorage.removeItem("invitado_morena");
   localStorage.setItem("usuario_morena", JSON.stringify(usuarioActual));
 
   try {
@@ -82,24 +75,52 @@ async function manejarRespuestaGoogle(response) {
   verificarSesion();
 }
 
+function pedirLoginParaComprar() {
+  const gate = document.getElementById("googleGate");
+  document.getElementById("gateTitle").textContent = "Iniciá sesión para comprar";
+  document.getElementById("gateDesc").textContent = "Como invitado podés mirar todo el catálogo. Conectá tu cuenta de Google para agregar jeans al carrito.";
+  document.getElementById("closeGateBtn").classList.remove("hidden");
+  gate.classList.remove("hidden");
+  document.body.classList.add("locked");
+}
+
 function verificarSesion() {
   const gate = document.getElementById("googleGate");
   const userChip = document.getElementById("userChip");
   const adminBtn = document.getElementById("adminBtn");
+  const headerRight = document.querySelector(".header-right");
 
-  // Si desactivaste requerirGoogle temporalmente, deja entrar libre
-  if (!CONFIG.requerirGoogle && !usuarioActual) {
-    gate.classList.add("hidden");
-    document.body.classList.remove("locked");
-    return;
-  }
+  // Quitar botón viejo de invitado si existía
+  const oldGuestBtn = document.getElementById("headerGuestLogin");
+  if (oldGuestBtn) oldGuestBtn.remove();
 
-  if (!usuarioActual) {
+  // Caso 1: Todavía no eligió ni Google ni Invitado
+  if (!usuarioActual && !modoInvitado) {
+    document.getElementById("closeGateBtn").classList.add("hidden");
     gate.classList.remove("hidden");
     document.body.classList.add("locked");
+    userChip.classList.add("hidden");
+    adminBtn.classList.add("hidden");
     return;
   }
 
+  // Caso 2: Entró como Invitado (solo mirar)
+  if (!usuarioActual && modoInvitado) {
+    gate.classList.add("hidden");
+    document.body.classList.remove("locked");
+    userChip.classList.add("hidden");
+    adminBtn.classList.add("hidden");
+
+    const btn = document.createElement("button");
+    btn.id = "headerGuestLogin";
+    btn.className = "guest-badge-btn";
+    btn.textContent = "Invitado • Iniciar sesión";
+    btn.onclick = pedirLoginParaComprar;
+    headerRight.prepend(btn);
+    return;
+  }
+
+  // Caso 3: Logueado con Google
   gate.classList.add("hidden");
   document.body.classList.remove("locked");
 
@@ -262,6 +283,7 @@ function abrirModalProducto(id) {
 }
 
 function agregarRapido(id) {
+  if (!usuarioActual) { pedirLoginParaComprar(); return; }
   const card = document.querySelector(`[data-card-id="${id}"]`);
   const selected = card.querySelector(".size-chip.selected");
   if (!selected) { alert("Seleccioná un talle primero en la tarjeta."); return; }
@@ -269,6 +291,11 @@ function agregarRapido(id) {
 }
 
 function agregarDesdeModal(id) {
+  if (!usuarioActual) {
+    document.getElementById("productModal").classList.add("hidden");
+    pedirLoginParaComprar();
+    return;
+  }
   const talle = document.getElementById("modalTalle").value;
   const cant = parseInt(document.getElementById("modalCant").value, 10) || 1;
   sumarAlCarrito(id, talle, cant);
@@ -276,6 +303,11 @@ function agregarDesdeModal(id) {
 }
 
 function agregarCurva(id) {
+  if (!usuarioActual) {
+    document.getElementById("productModal").classList.add("hidden");
+    pedirLoginParaComprar();
+    return;
+  }
   const p = productos.find(x => x.id === id);
   if (!p) return;
   Object.entries(p.stock).forEach(([t, c]) => { if (c > 0) sumarAlCarrito(id, t, 1, false); });
@@ -285,6 +317,7 @@ function agregarCurva(id) {
 }
 
 function sumarAlCarrito(id, talle, cantidad, abrir = true) {
+  if (!usuarioActual) { pedirLoginParaComprar(); return; }
   const p = productos.find(x => x.id === id);
   if (!p) return;
   const stockDisp = p.stock[talle] || 0;
@@ -317,7 +350,6 @@ function actualizarCarritoUI() {
   const subtotal = carrito.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
   const costoEnvio = parseInt(document.getElementById("cabaZone").value, 10) || 0;
 
-  // Regla: debe SUPERAR los 10 jeans (11, 12, 100, 1000, 10000...)
   const habilitadoCABA = totalUnidades > CONFIG.superarCantidadJeans;
   const totalFinal = subtotal + (habilitadoCABA ? costoEnvio : 0);
 
@@ -327,7 +359,7 @@ function actualizarCarritoUI() {
   document.getElementById("cartShipping").textContent = habilitadoCABA ? formatoPeso(costoEnvio) : "Bloqueado (≤10)";
   document.getElementById("cartFinalTotal").textContent = formatoPeso(totalFinal);
 
-  const objetivoMinimo = CONFIG.superarCantidadJeans + 1; // 11 unidades
+  const objetivoMinimo = CONFIG.superarCantidadJeans + 1;
   const faltan = Math.max(objetivoMinimo - totalUnidades, 0);
   document.getElementById("minQtyBar").style.width = `${Math.min((totalUnidades / objetivoMinimo) * 100, 100)}%`;
 
@@ -363,21 +395,21 @@ function actualizarCarritoUI() {
 }
 
 async function finalizarPedidoCompleto() {
+  if (!usuarioActual) { cerrarCarrito(); pedirLoginParaComprar(); return; }
+
   const selectZona = document.getElementById("cabaZone");
   const zonaTexto = selectZona.options[selectZona.selectedIndex].dataset.label;
   const costoEnvio = parseInt(selectZona.value, 10) || 0;
   const subtotal = carrito.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
   const totalUnidades = carrito.reduce((acc, i) => acc + i.cantidad, 0);
-  const nombreCliente = usuarioActual ? usuarioActual.nombre : "Clienta Web";
-  const emailCliente = usuarioActual ? usuarioActual.email : "Sin registro Google";
 
   try {
     await fetch(`${CONFIG.apiUrl}/pedidos`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        email_cliente: emailCliente,
-        nombre_cliente: nombreCliente,
+        email_cliente: usuarioActual.email,
+        nombre_cliente: usuarioActual.nombre,
         zona: zonaTexto,
         costo_envio: costoEnvio,
         subtotal,
@@ -389,20 +421,39 @@ async function finalizarPedidoCompleto() {
     console.warn("Pedido enviado por WhatsApp.");
   }
 
-  let msg = `Hola *${CONFIG.nombreMarca}*! Soy *${nombreCliente}* (${emailCliente}). Quiero confirmar mi pedido mayorista:\n\n`;
+  let msg = `Hola *${CONFIG.nombreMarca}*! Soy *${usuarioActual.nombre}* (${usuarioActual.email}). Quiero confirmar mi pedido mayorista:\n\n`;
   carrito.forEach(i => { msg += `• ${i.cantidad}x ${i.nombre} (Talle ${i.talle}) - ${formatoPeso(i.precio * i.cantidad)}\n`; });
   msg += `\n📦 Total prendas: ${totalUnidades} jeans\n🚚 Zona CABA: ${zonaTexto} (${formatoPeso(costoEnvio)})\n💰 *TOTAL FINAL: ${formatoPeso(subtotal + costoEnvio)}*`;
 
   window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
 }
 
-function abrirCarrito() { document.getElementById("cartDrawer").classList.add("open"); document.getElementById("cartOverlay").classList.remove("hidden"); }
+function abrirCarrito() {
+  if (!usuarioActual) { pedirLoginParaComprar(); return; }
+  document.getElementById("cartDrawer").classList.add("open");
+  document.getElementById("cartOverlay").classList.remove("hidden");
+}
 function cerrarCarrito() { document.getElementById("cartDrawer").classList.remove("open"); document.getElementById("cartOverlay").classList.add("hidden"); }
 
 function configurarEventos() {
+  // Botón entrar como invitado
+  document.getElementById("guestEnterBtn").addEventListener("click", () => {
+    modoInvitado = true;
+    sessionStorage.setItem("invitado_morena", "1");
+    verificarSesion();
+  });
+
+  // Cerrar cartel si ya estaba mirando como invitado
+  document.getElementById("closeGateBtn").addEventListener("click", () => {
+    document.getElementById("googleGate").classList.add("hidden");
+    document.body.classList.remove("locked");
+  });
+
   document.getElementById("logoutBtn").addEventListener("click", () => {
     localStorage.removeItem("usuario_morena");
+    sessionStorage.removeItem("invitado_morena");
     usuarioActual = null;
+    modoInvitado = false;
     verificarSesion();
   });
 
