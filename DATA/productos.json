@@ -1,652 +1,110 @@
-const CONFIG = {
-  // [EDITAR ACÁ] Tu número de WhatsApp (Argentina CABA: 54911...)
-  whatsapp: "5491100000000",
-  nombreMarca: "MORENA STYLES",
-  superarCantidadJeans: 10, // Debe superar 10 prendas (11, 12, 100, 1000...)
-  adminEmail: "andysandovalruiz@gmail.com",
-  googleClientId: "996924824103-q5t0h75mmeth16vahbc785874ifavcf1.apps.googleusercontent.com",
-  apiUrl: window.location.protocol.startsWith("http")
-    ? `${window.location.origin}/api`
-    : "http://localhost:3000/api"
-};
-
-const NOMBRES_CATEGORIAS = {
-  "mom": "Jeans • Mom & Straight",
-  "wide": "Jeans • Wide Leg & Baggy",
-  "oxford": "Jeans • Cargo & Oxford",
-  "shorts": "Jeans • Shorts Denim",
-  "lino-estampado": "Tela • Lino Estampado",
-  "lino-liso": "Tela • Lino Liso",
-  "fibrana-poplin": "Tela • Fibrana & Poplin",
-  "palazzo": "Tela • Palazzo"
-};
-
-const SUBCATEGORIAS_POR_GRUPO = {
-  todos: [
-    { id: "todos", label: "Todos" },
-    { id: "mom", label: "Mom" },
-    { id: "wide", label: "Wide Leg" },
-    { id: "oxford", label: "Cargo / Oxford" },
-    { id: "shorts", label: "Shorts" },
-    { id: "lino-estampado", label: "Lino Estampado" },
-    { id: "lino-liso", label: "Lino Liso" },
-    { id: "fibrana-poplin", label: "Fibrana & Poplin" },
-    { id: "palazzo", label: "Palazzo" }
-  ],
-  jeans: [
-    { id: "todos", label: "Todos los Jeans" },
-    { id: "mom", label: "Mom & Straight" },
-    { id: "wide", label: "Wide Leg & Baggy" },
-    { id: "oxford", label: "Cargo & Oxford" },
-    { id: "shorts", label: "Shorts Denim" }
-  ],
-  tela: [
-    { id: "todos", label: "Todos Pantalones de Tela" },
-    { id: "lino-estampado", label: "Lino Estampado" },
-    { id: "lino-liso", label: "Lino Liso" },
-    { id: "fibrana-poplin", label: "Fibrana & Poplin" },
-    { id: "palazzo", label: "Palazzo" }
-  ]
-};
-
-let productos = [];
-let carrito = JSON.parse(localStorage.getItem("carrito_morena_styles")) || [];
-let usuarioActual = JSON.parse(localStorage.getItem("usuario_morena")) || null;
-let modoInvitado = sessionStorage.getItem("invitado_morena") === "1";
-let filtroGrupo = "todos";
-let filtroCategoria = "todos";
-let filtroTalle = "todos";
-let ordenActual = "destacados";
-let textoBusqueda = "";
-
-document.addEventListener("DOMContentLoaded", async () => {
-  verificarSesion();
-  inicializarGoogleLogin();
-  configurarWhatsAppFlotante();
-  iniciarSliderFluido();
-  configurarMegaMenu();
-  renderSubcategorias();
-  configurarEventos();
-  await cargarProductos();
-  actualizarCarritoUI();
-});
-
-// ================= SESIÓN CON GOOGLE O MODO INVITADO =================
-function inicializarGoogleLogin() {
-  const timer = setInterval(() => {
-    if (window.google && google.accounts && google.accounts.id) {
-      clearInterval(timer);
-      google.accounts.id.initialize({
-        client_id: CONFIG.googleClientId,
-        callback: manejarRespuestaGoogle
-      });
-      google.accounts.id.renderButton(
-        document.getElementById("googleBtnContainer"),
-        { theme: "filled_black", size: "large", shape: "pill", text: "continue_with", width: 290 }
-      );
-      const status = document.getElementById("googleStatusMsg");
-      if (status) status.textContent = "Iniciá sesión en 1 clic con tu cuenta de Google.";
-    }
-  }, 200);
-}
-
-async function manejarRespuestaGoogle(response) {
-  const payload = decodificarJWT(response.credential);
-  usuarioActual = {
-    google_id: payload.sub,
-    nombre: payload.name,
-    email: payload.email.toLowerCase(),
-    foto: payload.picture
-  };
-
-  modoInvitado = false;
-  sessionStorage.removeItem("invitado_morena");
-  localStorage.setItem("usuario_morena", JSON.stringify(usuarioActual));
-
-  try {
-    await fetch(`${CONFIG.apiUrl}/auth/google`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(usuarioActual)
-    });
-  } catch (e) {
-    console.warn("Sesión iniciada localmente.");
+[
+  {
+    "id": "jean-01",
+    "nombre": "Jean Mom Classic Celeste Nevado",
+    "grupo": "jeans",
+    "categoria": "mom",
+    "precio": 24500,
+    "etiqueta": "TOP VENTAS",
+    "imagen": "ASSETS/lookbook1.jpg",
+    "video": "",
+    "descripcion": "Denim 100% algodón rígido, tiro alto. Corte Mom clásico que estiliza cintura y cadera.",
+    "stock": { "36": 12, "38": 15, "40": 10, "42": 8, "44": 4, "46": 2, "48": 0 }
+  },
+  {
+    "id": "jean-02",
+    "nombre": "Jean Wide Leg Azul Vintage",
+    "grupo": "jeans",
+    "categoria": "wide",
+    "precio": 27900,
+    "etiqueta": "JEANS",
+    "imagen": "ASSETS/banner1.jpg",
+    "video": "",
+    "descripcion": "Pierna ancha caída fluida, tiro súper alto. Ideal para looks urbanos y de noche.",
+    "stock": { "36": 10, "38": 14, "40": 14, "42": 9, "44": 6, "46": 3, "48": 2 }
+  },
+  {
+    "id": "jean-03",
+    "nombre": "Jean Cargo Denim Carbón",
+    "grupo": "jeans",
+    "categoria": "oxford",
+    "precio": 29500,
+    "etiqueta": "TENDENCIA",
+    "imagen": "ASSETS/banner2.jpg",
+    "video": "",
+    "descripcion": "6 bolsillos funcionales con costuras a tono. Denim semi-rígido de gran calce.",
+    "stock": { "36": 8, "38": 11, "40": 12, "42": 10, "44": 5, "46": 4, "48": 0 }
+  },
+  {
+    "id": "jean-04",
+    "nombre": "Jean Oxford Índigo Oscuro",
+    "grupo": "jeans",
+    "categoria": "oxford",
+    "precio": 26000,
+    "etiqueta": "CLÁSICO",
+    "imagen": "ASSETS/banner3.jpg",
+    "video": "",
+    "descripcion": "Denim con 2% de elastano, calce ajustado hasta la rodilla y botamanga acampanada.",
+    "stock": { "36": 9, "38": 12, "40": 15, "42": 11, "44": 8, "46": 5, "48": 4 }
+  },
+  {
+    "id": "jean-05",
+    "nombre": "Short Mom Ruedo Desflecado",
+    "grupo": "jeans",
+    "categoria": "shorts",
+    "precio": 18500,
+    "etiqueta": "VERANO",
+    "imagen": "ASSETS/lookbook1.jpg",
+    "video": "",
+    "descripcion": "Short tiro alto en denim rígido celeste claro con terminación desflecada.",
+    "stock": { "36": 14, "38": 18, "40": 16, "42": 12, "44": 8, "46": 4, "48": 2 }
+  },
+  {
+    "id": "tela-01",
+    "nombre": "Pantalón Lino Estampado Botánico",
+    "grupo": "tela",
+    "categoria": "lino-estampado",
+    "precio": 22900,
+    "etiqueta": "LINO ESTAMPADO",
+    "imagen": "ASSETS/banner4.jpg",
+    "video": "",
+    "descripcion": "Pantalón largo de lino estampado liviano con cintura elastizada y caída fresca.",
+    "stock": { "36": 12, "38": 16, "40": 15, "42": 12, "44": 8, "46": 6, "48": 4 }
+  },
+  {
+    "id": "tela-02",
+    "nombre": "Pantalón Lino Liso Arena Tiro Alto",
+    "grupo": "tela",
+    "categoria": "lino-liso",
+    "precio": 21900,
+    "etiqueta": "LINO LISO",
+    "imagen": "ASSETS/banner2.jpg",
+    "video": "",
+    "descripcion": "Lino liso con pinzas delanteras y bolsillos laterales. Elegante y súper cómodo.",
+    "stock": { "36": 14, "38": 18, "40": 18, "42": 14, "44": 10, "46": 6, "48": 4 }
+  },
+  {
+    "id": "tela-03",
+    "nombre": "Pantalón Fibrana & Poplin Amplio",
+    "grupo": "tela",
+    "categoria": "fibrana-poplin",
+    "precio": 19800,
+    "etiqueta": "FIBRANA POPLIN",
+    "imagen": "ASSETS/banner3.jpg",
+    "video": "",
+    "descripcion": "Confeccionado en fibrana poplin suave con excelente movimiento y cintura adaptable.",
+    "stock": { "36": 15, "38": 20, "40": 20, "42": 15, "44": 10, "46": 8, "48": 5 }
+  },
+  {
+    "id": "tela-04",
+    "nombre": "Palazzo Sastrero Caída Fluida",
+    "grupo": "tela",
+    "categoria": "palazzo",
+    "precio": 24800,
+    "etiqueta": "PALAZZO",
+    "imagen": "ASSETS/banner1.jpg",
+    "video": "",
+    "descripcion": "Pantalón palazzo pierna extra ancha en tela liviana de alta caída. Estiliza la figura.",
+    "stock": { "36": 10, "38": 14, "40": 16, "42": 12, "44": 8, "46": 5, "48": 3 }
   }
-
-  verificarSesion();
-}
-
-function pedirLoginParaComprar() {
-  const gate = document.getElementById("googleGate");
-  document.getElementById("gateTitle").textContent = "Iniciá sesión para comprar";
-  document.getElementById("gateDesc").textContent = "Como invitado podés mirar todo el catálogo. Conectá tu cuenta de Google para agregar prendas al carrito.";
-  document.getElementById("closeGateBtn").classList.remove("hidden");
-  gate.classList.remove("hidden");
-  document.body.classList.add("locked");
-}
-
-function verificarSesion() {
-  const gate = document.getElementById("googleGate");
-  const userChip = document.getElementById("userChip");
-  const adminBtn = document.getElementById("adminBtn");
-  const headerRight = document.querySelector(".header-right");
-
-  const oldGuestBtn = document.getElementById("headerGuestLogin");
-  if (oldGuestBtn) oldGuestBtn.remove();
-
-  if (!usuarioActual && !modoInvitado) {
-    document.getElementById("closeGateBtn").classList.add("hidden");
-    gate.classList.remove("hidden");
-    document.body.classList.add("locked");
-    userChip.classList.add("hidden");
-    adminBtn.classList.add("hidden");
-    return;
-  }
-
-  if (!usuarioActual && modoInvitado) {
-    gate.classList.add("hidden");
-    document.body.classList.remove("locked");
-    userChip.classList.add("hidden");
-    adminBtn.classList.add("hidden");
-
-    const btn = document.createElement("button");
-    btn.id = "headerGuestLogin";
-    btn.className = "guest-badge-btn";
-    btn.textContent = "Invitado • Iniciar sesión";
-    btn.onclick = pedirLoginParaComprar;
-    headerRight.prepend(btn);
-    return;
-  }
-
-  gate.classList.add("hidden");
-  document.body.classList.remove("locked");
-
-  userChip.classList.remove("hidden");
-  document.getElementById("userAvatar").src =
-    usuarioActual.foto || `https://ui-avatars.com/api/?name=${encodeURIComponent(usuarioActual.nombre)}`;
-  document.getElementById("userNameShort").textContent = usuarioActual.nombre.split(" ")[0];
-
-  const esDueno = usuarioActual.email.toLowerCase() === CONFIG.adminEmail.toLowerCase();
-  adminBtn.classList.toggle("hidden", !esDueno);
-  if (esDueno) {
-    document.getElementById("adminOwnerTag").textContent = `Dueño verificado: ${usuarioActual.email}`;
-  }
-}
-
-function decodificarJWT(token) {
-  const base64Url = token.split(".")[1];
-  const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-  return JSON.parse(decodeURIComponent(atob(base64).split("").map(c =>
-    "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)
-  ).join("")));
-}
-
-// ================= CARGA DE PRODUCTOS =================
-async function cargarProductos() {
-  try {
-    const resApi = await fetch(`${CONFIG.apiUrl}/productos`);
-    if (resApi.ok) {
-      const dataApi = await resApi.json();
-      if (dataApi.length > 0) {
-        productos = dataApi;
-        renderProductos();
-        return;
-      }
-    }
-  } catch (_) {}
-
-  try {
-    const res = await fetch("./DATA/productos.json");
-    productos = await res.json();
-    renderProductos();
-  } catch (err) {
-    console.error("Error cargando catálogo:", err);
-  }
-}
-
-// ================= NAVEGACIÓN POR LÍNEA Y SUBCATEGORÍAS =================
-function seleccionarLinea(grupo, cat = "todos") {
-  filtroGrupo = grupo;
-  filtroCategoria = cat;
-  document.querySelectorAll(".line-tab").forEach(t => t.classList.toggle("active", t.dataset.grupo === filtroGrupo));
-  document.getElementById("mainNav").classList.remove("mobile-open");
-  renderSubcategorias();
-  renderProductos();
-}
-
-function renderSubcategorias() {
-  const container = document.getElementById("subCatPills");
-  const opciones = SUBCATEGORIAS_POR_GRUPO[filtroGrupo] || SUBCATEGORIAS_POR_GRUPO.todos;
-  container.innerHTML = opciones.map(op => `
-    <button class="filter-btn ${filtroCategoria === op.id ? "active" : ""}" data-cat="${op.id}">
-      ${op.label}
-    </button>
-  `).join("");
-
-  container.querySelectorAll(".filter-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      filtroCategoria = btn.dataset.cat;
-      container.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === filtroCategoria));
-      renderProductos();
-    });
-  });
-}
-
-function configurarMegaMenu() {
-  document.querySelectorAll(".mega-link").forEach(link => {
-    link.addEventListener("mouseenter", () => {
-      const previewImg = link.closest(".megamenu")?.querySelector(".mega-preview-img");
-      if (link.dataset.preview && previewImg) previewImg.src = link.dataset.preview;
-    });
-    link.addEventListener("click", () => {
-      seleccionarLinea(link.dataset.grupo || "todos", link.dataset.cat || "todos");
-    });
-  });
-
-  document.querySelectorAll(".open-size-modal").forEach(btn => {
-    btn.addEventListener("click", () => document.getElementById("sizeModal").classList.remove("hidden"));
-  });
-}
-
-function renderProductos() {
-  const grid = document.getElementById("productGrid");
-  let lista = [...productos];
-
-  if (filtroGrupo !== "todos") {
-    lista = lista.filter(p => (p.grupo || "jeans") === filtroGrupo);
-  }
-  if (filtroCategoria !== "todos") {
-    lista = lista.filter(p => p.categoria === filtroCategoria);
-  }
-  if (filtroTalle !== "todos") {
-    lista = lista.filter(p => (p.stock[filtroTalle] || 0) > 0);
-  }
-  if (textoBusqueda.trim() !== "") {
-    const q = textoBusqueda.toLowerCase();
-    lista = lista.filter(p =>
-      p.nombre.toLowerCase().includes(q) ||
-      p.descripcion.toLowerCase().includes(q) ||
-      (NOMBRES_CATEGORIAS[p.categoria] || p.categoria).toLowerCase().includes(q)
-    );
-  }
-
-  if (ordenActual === "menor") lista.sort((a, b) => a.precio - b.precio);
-  if (ordenActual === "mayor") lista.sort((a, b) => b.precio - a.precio);
-
-  if (lista.length === 0) {
-    grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;padding:40px;">No se encontraron prendas con esos filtros.</p>`;
-    return;
-  }
-
-  grid.innerHTML = lista.map(p => {
-    // Asegura que nunca se muestre talle 34
-    const tallesHTML = Object.entries(p.stock)
-      .filter(([talle]) => talle !== "34")
-      .map(([talle, cant]) => {
-        const sinStock = cant <= 0;
-        return `<button class="size-chip ${sinStock ? 'out' : ''}" data-talle="${talle}" ${sinStock ? 'disabled' : ''}>${talle}</button>`;
-      }).join("");
-
-    const videoHTML = p.video
-      ? `<span class="video-badge">🎬 Video</span><video src="${p.video}" muted loop playsinline preload="none"></video>`
-      : "";
-
-    const catLabel = NOMBRES_CATEGORIAS[p.categoria] || p.categoria;
-
-    return `
-      <article class="product-card" data-card-id="${p.id}">
-        <div class="media-wrap" onclick="abrirModalProducto('${p.id}')">
-          ${p.etiqueta ? `<span class="tag-pill">${p.etiqueta}</span>` : ""}
-          <img src="${p.imagen}" alt="${p.nombre}" loading="lazy" />
-          ${videoHTML}
-        </div>
-        <div class="card-body">
-          <span class="card-cat">${catLabel}</span>
-          <h3 class="card-title">${p.nombre}</h3>
-          <div class="card-price">${formatoPeso(p.precio)}</div>
-          <div class="quick-sizes">${tallesHTML}</div>
-          <div class="card-actions">
-            <button class="btn-primary" onclick="agregarRapido('${p.id}')">+ Agregar</button>
-            <button class="btn-secondary" style="margin-top:0" onclick="abrirModalProducto('${p.id}')">Ver más</button>
-          </div>
-        </div>
-      </article>`;
-  }).join("");
-
-  grid.querySelectorAll(".media-wrap").forEach(wrap => {
-    const vid = wrap.querySelector("video");
-    if (!vid) return;
-    wrap.addEventListener("mouseenter", () => vid.play().catch(() => {}));
-    wrap.addEventListener("mouseleave", () => { vid.pause(); vid.currentTime = 0; });
-  });
-
-  grid.querySelectorAll(".size-chip:not(.out)").forEach(chip => {
-    chip.addEventListener("click", (e) => {
-      const card = e.target.closest(".product-card");
-      card.querySelectorAll(".size-chip").forEach(c => c.classList.remove("selected"));
-      e.target.classList.add("selected");
-    });
-  });
-}
-
-function abrirModalProducto(id) {
-  const p = productos.find(x => x.id === id);
-  if (!p) return;
-  const tallesOpts = Object.entries(p.stock)
-    .filter(([t, c]) => t !== "34" && c > 0)
-    .map(([t, c]) => `<option value="${t}">Talle ${t} (${c} disp.)</option>`)
-    .join("");
-  const mediaExtra = p.video ? `<video src="${p.video}" controls autoplay muted loop style="margin-top:10px;"></video>` : "";
-
-  document.getElementById("modalContent").innerHTML = `
-    <div class="detail-grid">
-      <div class="detail-media"><img src="${p.imagen}" alt="${p.nombre}" />${mediaExtra}</div>
-      <div>
-        <span class="card-cat">${NOMBRES_CATEGORIAS[p.categoria] || p.categoria}</span>
-        <h2 style="margin:6px 0;">${p.nombre}</h2>
-        <div class="card-price" style="margin-bottom:12px;">${formatoPeso(p.precio)}</div>
-        <p style="margin-bottom:16px;color:#444;">${p.descripcion}</p>
-        <label style="font-weight:700;font-size:0.85rem;">Talle (36 al 48):</label>
-        <select id="modalTalle" style="width:100%;padding:10px;margin:6px 0 12px;border-radius:6px;border:1px solid #ccc;">${tallesOpts}</select>
-        <label style="font-weight:700;font-size:0.85rem;">Cantidad (sin tope máximo):</label>
-        <input id="modalCant" type="number" value="1" min="1" max="100000" style="width:100%;padding:10px;margin:6px 0 14px;border-radius:6px;border:1px solid #ccc;" />
-        <button class="btn-primary full-width" onclick="agregarDesdeModal('${p.id}')">AGREGAR AL CARRITO</button>
-        <button class="btn-secondary full-width" onclick="agregarCurva('${p.id}')">⚡ AGREGAR CURVA COMPLETA (36-48)</button>
-      </div>
-    </div>`;
-  document.getElementById("productModal").classList.remove("hidden");
-}
-
-function agregarRapido(id) {
-  if (!usuarioActual) { pedirLoginParaComprar(); return; }
-  const card = document.querySelector(`[data-card-id="${id}"]`);
-  const selected = card.querySelector(".size-chip.selected");
-  if (!selected) { alert("Seleccioná un talle primero en la tarjeta."); return; }
-  sumarAlCarrito(id, selected.dataset.talle, 1);
-}
-
-function agregarDesdeModal(id) {
-  if (!usuarioActual) {
-    document.getElementById("productModal").classList.add("hidden");
-    pedirLoginParaComprar();
-    return;
-  }
-  const talle = document.getElementById("modalTalle").value;
-  const cant = parseInt(document.getElementById("modalCant").value, 10) || 1;
-  sumarAlCarrito(id, talle, cant);
-  document.getElementById("productModal").classList.add("hidden");
-}
-
-function agregarCurva(id) {
-  if (!usuarioActual) {
-    document.getElementById("productModal").classList.add("hidden");
-    pedirLoginParaComprar();
-    return;
-  }
-  const p = productos.find(x => x.id === id);
-  if (!p) return;
-  Object.entries(p.stock).forEach(([t, c]) => { if (t !== "34" && c > 0) sumarAlCarrito(id, t, 1, false); });
-  actualizarCarritoUI();
-  document.getElementById("productModal").classList.add("hidden");
-  abrirCarrito();
-}
-
-function sumarAlCarrito(id, talle, cantidad, abrir = true) {
-  if (!usuarioActual) { pedirLoginParaComprar(); return; }
-  const p = productos.find(x => x.id === id);
-  if (!p) return;
-  const stockDisp = p.stock[talle] || 0;
-  const existente = carrito.find(item => item.id === id && item.talle === talle);
-  const nuevaCant = (existente ? existente.cantidad : 0) + cantidad;
-  if (nuevaCant > stockDisp) { alert(`Solo quedan ${stockDisp} unidades disponibles en talle ${talle}.`); return; }
-
-  if (existente) existente.cantidad = nuevaCant;
-  else carrito.push({ id: p.id, nombre: p.nombre, talle, precio: p.precio, imagen: p.imagen, cantidad });
-
-  localStorage.setItem("carrito_morena_styles", JSON.stringify(carrito));
-  actualizarCarritoUI();
-  if (abrir) abrirCarrito();
-}
-
-function cambiarCantidad(index, delta) {
-  const item = carrito[index];
-  const prod = productos.find(p => p.id === item.id);
-  const maxStock = prod ? (prod.stock[item.talle] || 100000) : 100000;
-  item.cantidad += delta;
-  if (item.cantidad <= 0) carrito.splice(index, 1);
-  else if (item.cantidad > maxStock) item.cantidad = maxStock;
-  localStorage.setItem("carrito_morena_styles", JSON.stringify(carrito));
-  actualizarCarritoUI();
-}
-
-function actualizarCarritoUI() {
-  const contenedor = document.getElementById("cartItems");
-  const totalUnidades = carrito.reduce((acc, i) => acc + i.cantidad, 0);
-  const subtotal = carrito.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
-  const costoEnvio = parseInt(document.getElementById("cabaZone").value, 10) || 0;
-
-  const habilitadoCABA = totalUnidades > CONFIG.superarCantidadJeans;
-  const totalFinal = subtotal + (habilitadoCABA ? costoEnvio : 0);
-
-  document.getElementById("cartCount").textContent = totalUnidades;
-  document.getElementById("cartTotalNav").textContent = formatoPeso(subtotal);
-  document.getElementById("cartSubtotal").textContent = formatoPeso(subtotal);
-  document.getElementById("cartShipping").textContent = habilitadoCABA ? formatoPeso(costoEnvio) : "Bloqueado (≤10)";
-  document.getElementById("cartFinalTotal").textContent = formatoPeso(totalFinal);
-
-  const objetivoMinimo = CONFIG.superarCantidadJeans + 1;
-  const faltan = Math.max(objetivoMinimo - totalUnidades, 0);
-  document.getElementById("minQtyBar").style.width = `${Math.min((totalUnidades / objetivoMinimo) * 100, 100)}%`;
-
-  const checkoutBtn = document.getElementById("checkoutBtn");
-  if (!habilitadoCABA) {
-    document.getElementById("minQtyText").innerHTML =
-      `Llevás <strong>${totalUnidades}</strong> prendas. Debe superar las 10 (te falta${faltan === 1 ? "" : "n"} <strong>${faltan}</strong>) para envío en CABA.`;
-    checkoutBtn.disabled = true;
-  } else {
-    document.getElementById("minQtyText").innerHTML =
-      `✅ ¡Habilitado! Llevás <strong>${totalUnidades}</strong> prendas (supera 10). Envío disponible a toda CABA.`;
-    checkoutBtn.disabled = false;
-  }
-
-  if (carrito.length === 0) {
-    contenedor.innerHTML = `<p style="color:#888;text-align:center;margin-top:30px;">Tu carrito está vacío.</p>`;
-    return;
-  }
-
-  contenedor.innerHTML = carrito.map((item, idx) => `
-    <div class="cart-item">
-      <img src="${item.imagen}" alt="${item.nombre}" />
-      <div class="cart-item-info">
-        <strong>${item.nombre}</strong>
-        <div>Talle: ${item.talle} • ${formatoPeso(item.precio)}</div>
-        <div class="qty-controls">
-          <button onclick="cambiarCantidad(${idx}, -1)">-</button>
-          <span>${item.cantidad}</span>
-          <button onclick="cambiarCantidad(${idx}, 1)">+</button>
-        </div>
-      </div>
-    </div>`).join("");
-}
-
-async function finalizarPedidoCompleto() {
-  if (!usuarioActual) { cerrarCarrito(); pedirLoginParaComprar(); return; }
-
-  const selectZona = document.getElementById("cabaZone");
-  const zonaTexto = selectZona.options[selectZona.selectedIndex].dataset.label;
-  const costoEnvio = parseInt(selectZona.value, 10) || 0;
-  const subtotal = carrito.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
-  const totalUnidades = carrito.reduce((acc, i) => acc + i.cantidad, 0);
-
-  try {
-    await fetch(`${CONFIG.apiUrl}/pedidos`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email_cliente: usuarioActual.email,
-        nombre_cliente: usuarioActual.nombre,
-        zona: zonaTexto,
-        costo_envio: costoEnvio,
-        subtotal,
-        total_unidades: totalUnidades,
-        items: carrito
-      })
-    });
-  } catch (e) {
-    console.warn("Pedido enviado por WhatsApp.");
-  }
-
-  let msg = `Hola *${CONFIG.nombreMarca}*! Soy *${usuarioActual.nombre}* (${usuarioActual.email}). Quiero confirmar mi pedido mayorista:\n\n`;
-  carrito.forEach(i => { msg += `• ${i.cantidad}x ${i.nombre} (Talle ${i.talle}) - ${formatoPeso(i.precio * i.cantidad)}\n`; });
-  msg += `\n📦 Total prendas: ${totalUnidades}\n🚚 Zona CABA: ${zonaTexto} (${formatoPeso(costoEnvio)})\n💰 *TOTAL FINAL: ${formatoPeso(subtotal + costoEnvio)}*`;
-
-  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
-}
-
-function abrirCarrito() {
-  if (!usuarioActual) { pedirLoginParaComprar(); return; }
-  document.getElementById("cartDrawer").classList.add("open");
-  document.getElementById("cartOverlay").classList.remove("hidden");
-}
-function cerrarCarrito() { document.getElementById("cartDrawer").classList.remove("open"); document.getElementById("cartOverlay").classList.add("hidden"); }
-
-function configurarEventos() {
-  document.getElementById("guestEnterBtn").addEventListener("click", () => {
-    modoInvitado = true;
-    sessionStorage.setItem("invitado_morena", "1");
-    verificarSesion();
-  });
-
-  document.getElementById("closeGateBtn").addEventListener("click", () => {
-    document.getElementById("googleGate").classList.add("hidden");
-    document.body.classList.remove("locked");
-  });
-
-  document.getElementById("logoutBtn").addEventListener("click", () => {
-    localStorage.removeItem("usuario_morena");
-    sessionStorage.removeItem("invitado_morena");
-    usuarioActual = null;
-    modoInvitado = false;
-    verificarSesion();
-  });
-
-  document.getElementById("mobileMenuBtn").addEventListener("click", () => {
-    document.getElementById("mainNav").classList.toggle("mobile-open");
-  });
-
-  document.getElementById("cartBtn").addEventListener("click", abrirCarrito);
-  document.getElementById("closeCart").addEventListener("click", cerrarCarrito);
-  document.getElementById("cartOverlay").addEventListener("click", cerrarCarrito);
-  document.getElementById("cabaZone").addEventListener("change", actualizarCarritoUI);
-  document.getElementById("checkoutBtn").addEventListener("click", finalizarPedidoCompleto);
-  document.getElementById("clearCartBtn").addEventListener("click", () => {
-    carrito = [];
-    localStorage.setItem("carrito_morena_styles", JSON.stringify(carrito));
-    actualizarCarritoUI();
-  });
-
-  document.getElementById("searchToggle").addEventListener("click", () => {
-    document.getElementById("searchBar").classList.toggle("hidden");
-    document.getElementById("searchInput").focus();
-  });
-  document.getElementById("closeSearch").addEventListener("click", () => document.getElementById("searchBar").classList.add("hidden"));
-  document.getElementById("searchInput").addEventListener("input", (e) => { textoBusqueda = e.target.value; renderProductos(); });
-
-  // Pestañas de línea y navegación
-  document.querySelectorAll(".line-tab, .nav-link[data-grupo], .fit-card").forEach(el => {
-    el.addEventListener("click", () => {
-      seleccionarLinea(el.dataset.grupo || "todos", el.dataset.cat || "todos");
-      if (el.classList.contains("fit-card")) document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
-    });
-  });
-
-  document.getElementById("sizeFilter").addEventListener("change", (e) => { filtroTalle = e.target.value; renderProductos(); });
-  document.getElementById("sortSelect").addEventListener("change", (e) => { ordenActual = e.target.value; renderProductos(); });
-  document.getElementById("closeProductModal").addEventListener("click", () => document.getElementById("productModal").classList.add("hidden"));
-  document.getElementById("sizeGuideBtn").addEventListener("click", () => document.getElementById("sizeModal").classList.remove("hidden"));
-  document.getElementById("closeSizeModal").addEventListener("click", () => document.getElementById("sizeModal").classList.add("hidden"));
-
-  document.getElementById("calcSizeBtn").addEventListener("click", () => {
-    const cadera = parseFloat(document.getElementById("calcCadera").value);
-    const out = document.getElementById("calcResult");
-    if (!cadera) { out.textContent = "Ingresá tu medida de cadera en cm."; return; }
-    let talle = 48;
-    if (cadera <= 94) talle = 36;
-    else if (cadera <= 98) talle = 38;
-    else if (cadera <= 102) talle = 40;
-    else if (cadera <= 106) talle = 42;
-    else if (cadera <= 111) talle = 44;
-    else if (cadera <= 116) talle = 46;
-    out.textContent = `👉 Tu talle recomendado es: ${talle}`;
-  });
-
-  document.getElementById("adminBtn").addEventListener("click", () => {
-    if (usuarioActual?.email.toLowerCase() !== CONFIG.adminEmail.toLowerCase()) return;
-    document.getElementById("adminModal").classList.remove("hidden");
-  });
-  document.getElementById("closeAdminModal").addEventListener("click", () => document.getElementById("adminModal").classList.add("hidden"));
-
-  document.getElementById("adminForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const grupo = document.getElementById("admGrupo").value;
-    const nuevo = {
-      id: `${grupo}-${Date.now().toString().slice(-4)}`,
-      nombre: document.getElementById("admNombre").value,
-      grupo,
-      categoria: document.getElementById("admCat").value,
-      precio: parseInt(document.getElementById("admPrecio").value, 10),
-      etiqueta: grupo === "jeans" ? "JEANS" : "TELA",
-      imagen: document.getElementById("admImg").value,
-      video: document.getElementById("admVid").value,
-      descripcion: document.getElementById("admDesc").value || "Prenda mujer MORENA STYLES.",
-      stock: { "36": 10, "38": 12, "40": 12, "42": 8, "44": 6, "46": 4, "48": 2 }
-    };
-
-    const msgBox = document.getElementById("adminSuccessMsg");
-    try {
-      const r = await fetch(`${CONFIG.apiUrl}/productos`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-admin-email": usuarioActual.email },
-        body: JSON.stringify(nuevo)
-      });
-      if (r.ok) msgBox.textContent = "✅ Prenda guardada en la base de datos y publicada en vivo.";
-      else msgBox.textContent = "⚠️ No autorizado por el servidor.";
-    } catch (_) {
-      msgBox.textContent = "✅ Publicado en vista local.";
-    }
-
-    msgBox.classList.remove("hidden");
-    productos.unshift(nuevo);
-    renderProductos();
-    e.target.reset();
-  });
-}
-
-function formatoPeso(num) { return "$" + num.toLocaleString("es-AR"); }
-
-function configurarWhatsAppFlotante() {
-  document.getElementById("whatsappFloat").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hola MORENA STYLES! Quiero consultar por jeans y pantalones mayoristas en CABA.")}`;
-}
-
-function iniciarSliderFluido() {
-  const slides = document.querySelectorAll(".hero-slide");
-  const bar = document.getElementById("heroProgressBar");
-  let actual = 0;
-  let progreso = 0;
-
-  const mostrar = (i) => {
-    actual = (i + slides.length) % slides.length;
-    slides.forEach((s, idx) => s.classList.toggle("active", idx === actual));
-    document.getElementById("slideCounter").textContent = `${actual + 1} / ${slides.length}`;
-    progreso = 0;
-  };
-
-  document.getElementById("prevSlide").addEventListener("click", () => mostrar(actual - 1));
-  document.getElementById("nextSlide").addEventListener("click", () => mostrar(actual + 1));
-
-  setInterval(() => {
-    progreso += 2;
-    if (bar) bar.style.width = `${progreso}%`;
-    if (progreso >= 100) mostrar(actual + 1);
-  }, 130);
-}
+]
