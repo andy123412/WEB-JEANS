@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MORENA | Jeans de Mujer Mayorista CABA</title>
-  <meta name="description" content="MORENA Denim Mujer. Envíos mayoristas en CABA desde 10 unidades." />
+  <title>MORENA STYLES | Jeans y Pantalones de Mujer Mayorista CABA</title>
+  <meta name="description" content="MORENA STYLES. Jeans y pantalones de lino, fibrana, poplin y palazzo para mujer. Envíos en CABA superando las 10 prendas." />
   <link rel="stylesheet" href="ESTILO/styles.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
@@ -12,16 +12,15 @@
 </head>
 <body class="locked">
 
-  <!-- ================= PANTALLA DE ACCESO OBLIGATORIO CON GOOGLE ================= -->
+  <!-- ================= PANTALLA DE ACCESO (GOOGLE O INVITADO) ================= -->
   <div id="googleGate" class="auth-gate">
     <div class="auth-card">
       <button id="closeGateBtn" class="gate-close hidden" title="Seguir mirando">✕</button>
-      <div class="auth-brand">MORENA<span>DENIM</span></div>
-      <span class="auth-pill">MAYORISTA JEANS MUJER • CABA</span>
+      <div class="auth-brand">MORENA<span>STYLES</span></div>
+      <span class="auth-pill">JEANS &amp; PANTALONES MUJER • MAYORISTA CABA</span>
       <h2 id="gateTitle">Ingresá para comprar y armar tu pedido</h2>
       <p id="gateDesc">Iniciá sesión con Google en un clic para agregar prendas al carrito o entrá como invitado solo para ver el catálogo.</p>
 
-      <!-- Botón oficial de Google -->
       <div id="googleBtnContainer" class="google-btn-wrap"></div>
       <p id="googleStatusMsg" class="auth-hint">Cargando acceso de Google...</p>
 
@@ -33,7 +32,7 @@
     </div>
   </div>
 
-  <!-- ================= HEADER + MENÚ CELULAR / PC ================= -->
+  <!-- ================= HEADER + MEGA-MENÚS (JEANS Y PANTALONES DE TELA) ================= -->
   <header class="header">
     <div class="header-top container">
       <div class="header-left">
@@ -44,13 +43,11 @@
         </button>
       </div>
 
-      <a href="#inicio" class="logo">MORENA<span>DENIM</span></a>
+      <a href="#inicio" class="logo">MORENA<span>STYLES</span></a>
 
       <div class="header-right">
-        <!-- Botón Admin: invisible para todos, aparece SOLO con tu Gmail dueño -->
         <button id="adminBtn" class="admin-pill-btn hidden">⚙ Admin</button>
 
-        <!-- Perfil del usuario logueado -->
         <div id="userChip" class="user-chip hidden">
           <img id="userAvatar" src="" alt="Perfil" />
           <span id="userNameShort" class="hide-mobile"></span>
@@ -68,42 +65,70 @@
     <!-- Barra de búsqueda -->
     <div id="searchBar" class="search-bar hidden">
       <div class="container search-inner">
-        <input type="text" id="searchInput" placeholder="Buscar por calce o modelo (Mom, Wide Leg, Cargo, Oxford, Short)..." />
+        <input type="text" id="searchInput" placeholder="Buscar (Mom, Wide Leg, Cargo, Lino estampado, Fibrana, Poplin, Palazzo)..." />
         <button id="closeSearch" class="icon-btn">✕</button>
       </div>
     </div>
 
-    <!-- Navegación PC + Mega-Menú -->
+    <!-- Navegación PC y Celular -->
     <nav id="mainNav" class="main-nav">
       <ul class="nav-list container">
+        <li><a href="#catalogo" class="nav-link" data-grupo="todos" data-cat="todos">TODO EL CATÁLOGO</a></li>
+
+        <!-- Mega-Menú 1: TODOS LOS JEANS -->
         <li class="has-megamenu">
-          <a href="#catalogo" class="nav-link" data-cat="todos">TODOS LOS JEANS ⌄</a>
+          <a href="#catalogo" class="nav-link" data-grupo="jeans" data-cat="todos">TODOS LOS JEANS ⌄</a>
           <div class="megamenu">
             <div class="container megamenu-grid">
               <div class="mega-col">
-                <h4>POR CALCE</h4>
-                <a href="#catalogo" class="mega-link" data-cat="mom" data-preview="ASSETS/lookbook1.jpg">Mom &amp; Straight</a>
-                <a href="#catalogo" class="mega-link" data-cat="wide" data-preview="ASSETS/banner1.jpg">Wide Leg &amp; Baggy</a>
-                <a href="#catalogo" class="mega-link" data-cat="oxford" data-preview="ASSETS/banner3.jpg">Cargo &amp; Oxford</a>
-                <a href="#catalogo" class="mega-link" data-cat="shorts" data-preview="ASSETS/banner4.jpg">Shorts Denim</a>
+                <h4>LÍNEA DENIM / JEANS</h4>
+                <a href="#catalogo" class="mega-link" data-grupo="jeans" data-cat="todos" data-preview="ASSETS/banner1.jpg">Ver todos los Jeans</a>
+                <a href="#catalogo" class="mega-link" data-grupo="jeans" data-cat="mom" data-preview="ASSETS/lookbook1.jpg">Mom &amp; Straight</a>
+                <a href="#catalogo" class="mega-link" data-grupo="jeans" data-cat="wide" data-preview="ASSETS/banner1.jpg">Wide Leg &amp; Baggy</a>
+                <a href="#catalogo" class="mega-link" data-grupo="jeans" data-cat="oxford" data-preview="ASSETS/banner3.jpg">Cargo &amp; Oxford</a>
+                <a href="#catalogo" class="mega-link" data-grupo="jeans" data-cat="shorts" data-preview="ASSETS/lookbook1.jpg">Shorts Denim</a>
               </div>
               <div class="mega-col">
-                <h4>COMPRA MAYORISTA</h4>
-                <a href="#envios" class="mega-plain">Envíos en CABA (Mín. 10 jeans)</a>
-                <a href="#catalogo" class="mega-link" data-cat="todos" data-preview="ASSETS/banner2.jpg">Curvas completas (34 al 48)</a>
-                <button id="megaSizeBtn" class="mega-btn-link">Calculadora de talles</button>
+                <h4>CURVAS Y TALLES</h4>
+                <a href="#envios" class="mega-plain">Envíos en CABA (+10 prendas)</a>
+                <a href="#catalogo" class="mega-link" data-grupo="jeans" data-cat="todos" data-preview="ASSETS/banner2.jpg">Talles reales del 36 al 48</a>
+                <button class="mega-btn-link open-size-modal">Calculadora de talles</button>
               </div>
               <div class="mega-preview">
-                <img id="megaPreviewImg" src="ASSETS/lookbook1.jpg" alt="Vista previa MORENA" />
-                <div class="mega-preview-caption">COLECCIÓN MORENA DENIM</div>
+                <img class="mega-preview-img" src="ASSETS/lookbook1.jpg" alt="Jeans MORENA STYLES" />
+                <div class="mega-preview-caption">COLECCIÓN JEANS • MORENA STYLES</div>
               </div>
             </div>
           </div>
         </li>
-        <li><a href="#catalogo" class="nav-link" data-cat="mom">MOM</a></li>
-        <li><a href="#catalogo" class="nav-link" data-cat="wide">WIDE LEG</a></li>
-        <li><a href="#catalogo" class="nav-link" data-cat="oxford">CARGO &amp; OXFORD</a></li>
-        <li><a href="#catalogo" class="nav-link" data-cat="shorts">SHORTS</a></li>
+
+        <!-- Mega-Menú 2: PANTALONES DE TELA / ROPA LARGA -->
+        <li class="has-megamenu">
+          <a href="#catalogo" class="nav-link" data-grupo="tela" data-cat="todos">PANTALONES DE TELA ⌄</a>
+          <div class="megamenu">
+            <div class="container megamenu-grid">
+              <div class="mega-col">
+                <h4>ROPA LARGA &amp; TELAS</h4>
+                <a href="#catalogo" class="mega-link" data-grupo="tela" data-cat="todos" data-preview="ASSETS/banner4.jpg">Ver todos los Pantalones de Tela</a>
+                <a href="#catalogo" class="mega-link" data-grupo="tela" data-cat="lino-estampado" data-preview="ASSETS/banner4.jpg">Lino Estampado</a>
+                <a href="#catalogo" class="mega-link" data-grupo="tela" data-cat="lino-liso" data-preview="ASSETS/banner2.jpg">Lino Liso</a>
+                <a href="#catalogo" class="mega-link" data-grupo="tela" data-cat="fibrana-poplin" data-preview="ASSETS/banner3.jpg">Fibrana &amp; Poplin</a>
+                <a href="#catalogo" class="mega-link" data-grupo="tela" data-cat="palazzo" data-preview="ASSETS/banner1.jpg">Palazzo</a>
+              </div>
+              <div class="mega-col">
+                <h4>COMBINÁ TU PEDIDO</h4>
+                <a href="#envios" class="mega-plain">Mezclá Jeans + Pantalones de Tela</a>
+                <a href="#catalogo" class="mega-link" data-grupo="tela" data-cat="todos" data-preview="ASSETS/banner4.jpg">Talles del 36 al 48</a>
+                <button class="mega-btn-link open-size-modal">Tabla de medidas</button>
+              </div>
+              <div class="mega-preview">
+                <img class="mega-preview-img" src="ASSETS/banner4.jpg" alt="Pantalones de Tela MORENA STYLES" />
+                <div class="mega-preview-caption">LINO • FIBRANA • POPLIN • PALAZZO</div>
+              </div>
+            </div>
+          </div>
+        </li>
+
         <li><button id="sizeGuideBtn" class="nav-link btn-link">GUÍA DE TALLES</button></li>
         <li><a href="#envios" class="nav-link nav-accent">MAYORISTA CABA</a></li>
       </ul>
@@ -117,12 +142,12 @@
         <div class="hero-bg" style="background-image: url('ASSETS/banner1.jpg');"></div>
         <div class="hero-overlay"></div>
         <div class="container hero-content">
-          <span class="hero-tag">MORENA • COLECCIÓN MUJER</span>
-          <h1>EL CALCE PERFECTO<br>EN CADA MOVIMIENTO.</h1>
-          <p>Denim rígido y elastizado de confección propia. Envíos en CABA a partir de 10 unidades surtidas.</p>
+          <span class="hero-tag">MORENA STYLES • COLECCIÓN MUJER</span>
+          <h1>JEANS Y PANTALONES<br>CON CALCE PERFECTO.</h1>
+          <p>Denim premium, lino, fibrana, poplin y palazzo. Combiná modelos surtidos con envíos en CABA superando las 10 prendas.</p>
           <div class="hero-btns">
-            <a href="#catalogo" class="btn-primary">EXPLORAR CATÁLOGO</a>
-            <a href="#envios" class="btn-ghost">ENVÍOS CABA</a>
+            <a href="#catalogo" class="btn-primary" onclick="seleccionarLinea('jeans')">VER TODOS LOS JEANS</a>
+            <a href="#catalogo" class="btn-ghost" onclick="seleccionarLinea('tela')">VER PANTALONES DE TELA</a>
           </div>
         </div>
       </div>
@@ -132,10 +157,10 @@
         <div class="hero-overlay"></div>
         <div class="container hero-content">
           <span class="hero-tag">MAYORISTA DIRECTO DE FÁBRICA</span>
-          <h1>ARMÁ TU CURVA<br>DEL 34 AL 48.</h1>
-          <p>Combiná Mom, Wide Leg, Cargo y Shorts con stock actualizado en tiempo real.</p>
+          <h1>ARMÁ TU CURVA<br>DEL 36 AL 48.</h1>
+          <p>Mom, Wide Leg, Cargo, Lino liso y estampado con stock actualizado en tiempo real.</p>
           <div class="hero-btns">
-            <a href="#catalogo" class="btn-primary">VER MODELOS</a>
+            <a href="#catalogo" class="btn-primary">EXPLORAR CATÁLOGO</a>
           </div>
         </div>
       </div>
@@ -144,11 +169,11 @@
         <div class="hero-bg" style="background-image: url('ASSETS/banner3.jpg');"></div>
         <div class="hero-overlay"></div>
         <div class="container hero-content">
-          <span class="hero-tag">LÍNEA OXFORD &amp; ÍNDIGO</span>
-          <h1>SILUETA QUE<br>ESTILIZA Y DURA.</h1>
-          <p>Cortes tiro alto con lavado premium diseñados para reventa y local.</p>
+          <span class="hero-tag">LÍNEA OXFORD, CARGO &amp; PALAZZO</span>
+          <h1>SILUETA LARGA QUE<br>ESTILIZA Y DURA.</h1>
+          <p>Cortes tiro alto de caída fluida diseñados para local y reventa en CABA.</p>
           <div class="hero-btns">
-            <a href="#catalogo" class="btn-primary" onclick="aplicarFiltroCategoria('oxford')">VER OXFORD &amp; CARGO</a>
+            <a href="#catalogo" class="btn-primary" onclick="seleccionarLinea('tela')">VER ROPA LARGA / TELA</a>
           </div>
         </div>
       </div>
@@ -157,11 +182,11 @@
         <div class="hero-bg" style="background-image: url('ASSETS/banner4.jpg');"></div>
         <div class="hero-overlay"></div>
         <div class="container hero-content">
-          <span class="hero-tag">DROP BAGGY &amp; RELAXED</span>
-          <h1>ACTITUD URBANA<br>TEMPORADA 2026.</h1>
-          <p>Calces holgados y lavados stonewash listos para despachar en toda CABA.</p>
+          <span class="hero-tag">LINO • FIBRANA • POPLIN</span>
+          <h1>FRESCURA Y TENDENCIA<br>TEMPORADA 2026.</h1>
+          <p>Pantalones de lino estampado, lino liso y fibrana poplin listos para despachar.</p>
           <div class="hero-btns">
-            <a href="#catalogo" class="btn-primary" onclick="aplicarFiltroCategoria('wide')">VER WIDE &amp; BAGGY</a>
+            <a href="#catalogo" class="btn-primary" onclick="seleccionarLinea('tela')">VER LINO Y FIBRANA</a>
           </div>
         </div>
       </div>
@@ -175,58 +200,59 @@
     <div class="hero-progress"><div id="heroProgressBar"></div></div>
   </section>
 
-  <!-- ================= 3 TARJETAS DE ACCESO RÁPIDO ================= -->
+  <!-- ================= ACCESOS VISUALES RÁPIDOS POR LÍNEA ================= -->
   <section class="fit-strip container">
-    <button class="fit-card" data-cat="mom">
-      <img src="ASSETS/lookbook1.jpg" alt="Mom Jeans" style="object-position: center 20%;" />
-      <span>MOM &amp; STRAIGHT</span>
+    <button class="fit-card" data-grupo="jeans" data-cat="todos">
+      <img src="ASSETS/lookbook1.jpg" alt="Todos los Jeans" style="object-position: center 20%;" />
+      <span>TODOS LOS JEANS</span>
     </button>
-    <button class="fit-card" data-cat="wide">
-      <img src="ASSETS/banner1.jpg" alt="Wide Leg" />
-      <span>WIDE LEG &amp; BAGGY</span>
+    <button class="fit-card" data-grupo="tela" data-cat="lino-estampado">
+      <img src="ASSETS/banner4.jpg" alt="Lino Estampado y Liso" />
+      <span>LINO ESTAMPADO &amp; LISO</span>
     </button>
-    <button class="fit-card" data-cat="oxford">
-      <img src="ASSETS/banner2.jpg" alt="Cargo y Oxford" />
-      <span>CARGO &amp; OXFORD</span>
+    <button class="fit-card" data-grupo="tela" data-cat="palazzo">
+      <img src="ASSETS/banner3.jpg" alt="Fibrana Poplin y Palazzo" />
+      <span>FIBRANA POPLIN &amp; PALAZZO</span>
     </button>
   </section>
 
-  <!-- ================= CATÁLOGO Y FILTROS ================= -->
+  <!-- ================= CATÁLOGO ORGANIZADO (JEANS VS PANTALONES DE TELA) ================= -->
   <main id="catalogo" class="container catalog-section">
     <div class="catalog-header">
       <div>
-        <h2>CATÁLOGO MORENA JEANS</h2>
-        <p class="muted">Elegí talle en la tarjeta o abrí el modelo para sumar curva completa.</p>
+        <h2>CATÁLOGO MORENA STYLES</h2>
+        <p class="muted">Filtrá por línea (Jeans o Pantalones de Tela), tela/corte o talle del 36 al 48.</p>
       </div>
 
-      <div class="catalog-filters">
-        <div class="filter-pills">
-          <button class="filter-btn active" data-cat="todos">Todos</button>
-          <button class="filter-btn" data-cat="mom">Mom</button>
-          <button class="filter-btn" data-cat="wide">Wide Leg</button>
-          <button class="filter-btn" data-cat="oxford">Cargo / Oxford</button>
-          <button class="filter-btn" data-cat="shorts">Shorts</button>
-        </div>
+      <!-- Selector principal de Línea -->
+      <div class="line-tabs">
+        <button class="line-tab active" data-grupo="todos">✨ TODO (JEANS + TELA)</button>
+        <button class="line-tab" data-grupo="jeans">👖 TODOS LOS JEANS</button>
+        <button class="line-tab" data-grupo="tela">👗 PANTALONES DE TELA</button>
+      </div>
+    </div>
 
-        <div class="filter-selects">
-          <select id="sizeFilter" aria-label="Filtrar por talle">
-            <option value="todos">Todos los talles</option>
-            <option value="34">Talle 34</option>
-            <option value="36">Talle 36</option>
-            <option value="38">Talle 38</option>
-            <option value="40">Talle 40</option>
-            <option value="42">Talle 42</option>
-            <option value="44">Talle 44</option>
-            <option value="46">Talle 46</option>
-            <option value="48">Talle 48</option>
-          </select>
+    <!-- Subcategorías dinámicas + Filtros de Talle y Precio -->
+    <div class="sub-filters-bar">
+      <div id="subCatPills" class="filter-pills"></div>
 
-          <select id="sortSelect" aria-label="Ordenar productos">
-            <option value="destacados">Destacados</option>
-            <option value="menor">Menor precio</option>
-            <option value="mayor">Mayor precio</option>
-          </select>
-        </div>
+      <div class="filter-selects">
+        <select id="sizeFilter" aria-label="Filtrar por talle">
+          <option value="todos">Todos los talles (36-48)</option>
+          <option value="36">Talle 36</option>
+          <option value="38">Talle 38</option>
+          <option value="40">Talle 40</option>
+          <option value="42">Talle 42</option>
+          <option value="44">Talle 44</option>
+          <option value="46">Talle 46</option>
+          <option value="48">Talle 48</option>
+        </select>
+
+        <select id="sortSelect" aria-label="Ordenar productos">
+          <option value="destacados">Destacados</option>
+          <option value="menor">Menor precio</option>
+          <option value="mayor">Mayor precio</option>
+        </select>
       </div>
     </div>
 
@@ -236,11 +262,11 @@
   <!-- ================= ENVÍOS EXCLUSIVOS CABA ================= -->
   <section id="envios" class="shipping-info">
     <div class="container">
-      <h2 class="section-title">ENVÍOS EXCLUSIVOS EN CABA (MÍNIMO 10 JEANS)</h2>
+      <h2 class="section-title">ENVÍOS EXCLUSIVOS EN CABA (SUPERANDO LAS 10 PRENDAS)</h2>
       <div class="shipping-cards">
         <div class="ship-card">
-          <h3>📦 Pedido Mínimo</h3>
-          <p>Combiná modelos, lavados y talles a elección. El mínimo para despachar pedidos es de <strong>10 unidades</strong>.</p>
+          <h3>📦 Compra Mayorista</h3>
+          <p>Podés combinar Jeans, Lino, Fibrana Poplin y Palazzo como quieras. El pedido debe superar las <strong>10 unidades</strong> (desde 11 prendas sin límite).</p>
         </div>
         <div class="ship-card">
           <h3>🚚 Tarifas por Zona CABA</h3>
@@ -252,7 +278,7 @@
         <div class="ship-card">
           <h3>💳 Medios de Pago</h3>
           <!-- [EDITAR ACÁ] Tu alias o CBU -->
-          <p>Transferencia, Mercado Pago o efectivo al recibir en CABA. Alias: <strong>MORENA.DENIM.CABA</strong></p>
+          <p>Transferencia, Mercado Pago o efectivo al recibir en CABA. Alias: <strong>MORENA.STYLES.CABA</strong></p>
         </div>
       </div>
     </div>
@@ -262,14 +288,14 @@
   <footer class="footer">
     <div class="container footer-grid">
       <div>
-        <h3 class="logo">MORENA<span>DENIM</span></h3>
-        <p class="muted">Jeans exclusivos de mujer. Confección propia en Buenos Aires.</p>
+        <h3 class="logo">MORENA<span>STYLES</span></h3>
+        <p class="muted">Jeans y pantalones de mujer. Confección propia en Buenos Aires.</p>
       </div>
       <div>
         <h4>CONTACTO</h4>
         <!-- [EDITAR ACÁ] Tu teléfono, mail y showroom -->
         <p>📱 WhatsApp: +54 9 11 0000-0000</p>
-        <p>📧 Email: ventas@morenadenim.com.ar</p>
+        <p>📧 Email: ventas@morenastyles.com.ar</p>
         <p>📍 Showroom: Av. Avellaneda XXXX, Flores, CABA</p>
       </div>
       <div>
@@ -280,7 +306,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <p>© 2026 MORENA DENIM - Todos los derechos reservados.</p>
+      <p>© 2026 MORENA STYLES - Todos los derechos reservados.</p>
     </div>
   </footer>
 
@@ -288,12 +314,12 @@
   <div id="cartOverlay" class="overlay hidden"></div>
   <aside id="cartDrawer" class="cart-drawer">
     <div class="cart-header">
-      <h3>TU PEDIDO MORENA</h3>
+      <h3>TU PEDIDO MORENA STYLES</h3>
       <button id="closeCart" class="icon-btn">✕</button>
     </div>
 
     <div class="min-order-box">
-      <p id="minQtyText">Sumá 10 jeans para habilitar el envío en CABA.</p>
+      <p id="minQtyText">Superá las 10 prendas para habilitar el envío en CABA.</p>
       <div class="progress-track">
         <div id="minQtyBar" class="progress-fill" style="width: 0%;"></div>
       </div>
@@ -314,7 +340,7 @@
       </div>
 
       <div class="totals">
-        <div><span>Subtotal jeans:</span><strong id="cartSubtotal">$0</strong></div>
+        <div><span>Subtotal prendas:</span><strong id="cartSubtotal">$0</strong></div>
         <div><span>Envío CABA:</span><strong id="cartShipping">$0</strong></div>
         <div class="grand-total"><span>TOTAL:</span><strong id="cartFinalTotal">$0</strong></div>
       </div>
@@ -324,7 +350,7 @@
     </div>
   </aside>
 
-  <!-- ================= MODALES ================= -->
+  <!-- ================= MODALES (PRODUCTO, TALLES 36-48, ADMIN) ================= -->
   <div id="productModal" class="modal hidden">
     <div class="modal-card modal-lg">
       <button id="closeProductModal" class="modal-close">✕</button>
@@ -335,7 +361,7 @@
   <div id="sizeModal" class="modal hidden">
     <div class="modal-card">
       <button id="closeSizeModal" class="modal-close">✕</button>
-      <h3>GUÍA DE TALLES &amp; CALCULADORA</h3>
+      <h3>GUÍA DE TALLES (36 AL 48)</h3>
       <p class="muted">Ingresá tus medidas en cm:</p>
       <div class="calc-grid">
         <input type="number" id="calcCintura" placeholder="Cintura (ej: 70 cm)" />
@@ -346,7 +372,6 @@
       <table class="size-table">
         <thead><tr><th>Talle</th><th>Cintura (cm)</th><th>Cadera (cm)</th></tr></thead>
         <tbody>
-          <tr><td>34</td><td>60 - 64</td><td>86 - 90</td></tr>
           <tr><td>36</td><td>65 - 68</td><td>91 - 94</td></tr>
           <tr><td>38</td><td>69 - 72</td><td>95 - 98</td></tr>
           <tr><td>40</td><td>73 - 76</td><td>99 - 102</td></tr>
@@ -363,27 +388,39 @@
   <div id="adminModal" class="modal hidden">
     <div class="modal-card">
       <button id="closeAdminModal" class="modal-close">✕</button>
-      <h3>PANEL ADMINISTRADOR • MORENA</h3>
+      <h3>PANEL ADMINISTRADOR • MORENA STYLES</h3>
       <p class="muted" id="adminOwnerTag" style="margin-bottom:12px;"></p>
       <form id="adminForm" class="admin-form">
-        <input type="text" id="admNombre" placeholder="Nombre del jean (ej: Jean Mom Cristal)" required />
-        <select id="admCat">
-          <option value="mom">Mom</option>
-          <option value="wide">Wide Leg</option>
-          <option value="oxford">Cargo / Oxford</option>
-          <option value="shorts">Shorts</option>
+        <input type="text" id="admNombre" placeholder="Nombre (ej: Palazzo Lino Estampado)" required />
+        <select id="admGrupo" required>
+          <option value="jeans">Línea: Jeans</option>
+          <option value="tela">Línea: Pantalones de Tela / Ropa Larga</option>
+        </select>
+        <select id="admCat" required>
+          <optgroup label="Jeans">
+            <option value="mom">Mom &amp; Straight</option>
+            <option value="wide">Wide Leg &amp; Baggy</option>
+            <option value="oxford">Cargo &amp; Oxford</option>
+            <option value="shorts">Shorts Denim</option>
+          </optgroup>
+          <optgroup label="Pantalones de Tela">
+            <option value="lino-estampado">Lino Estampado</option>
+            <option value="lino-liso">Lino Liso</option>
+            <option value="fibrana-poplin">Fibrana &amp; Poplin</option>
+            <option value="palazzo">Palazzo</option>
+          </optgroup>
         </select>
         <input type="number" id="admPrecio" placeholder="Precio (ej: 26500)" required />
-        <input type="text" id="admImg" placeholder="Ruta imagen (ej: ASSETS/lookbook1.jpg)" required />
-        <input type="text" id="admVid" placeholder="Ruta video opcional (ej: ASSETS/jean1.mp4)" />
-        <textarea id="admDesc" placeholder="Descripción corta"></textarea>
+        <input type="text" id="admImg" placeholder="Ruta imagen (ej: ASSETS/banner4.jpg)" required />
+        <input type="text" id="admVid" placeholder="Ruta video opcional (ej: ASSETS/video1.mp4)" />
+        <textarea id="admDesc" placeholder="Descripción corta (tela, caída, tiro)"></textarea>
         <button type="submit" class="btn-primary full-width">PUBLICAR Y GUARDAR EN BASE DE DATOS</button>
       </form>
       <p id="adminSuccessMsg" class="calc-result hidden" style="margin-top:10px;"></p>
     </div>
   </div>
 
-  <div class="rating-badge">5.0 ★ <span>MORENA CABA</span></div>
+  <div class="rating-badge">5.0 ★ <span>MORENA STYLES CABA</span></div>
   <a id="whatsappFloat" class="whatsapp-float" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
 
   <script src="FUNCION/app.js"></script>

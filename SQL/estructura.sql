@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS productos (
   id_producto INT AUTO_INCREMENT PRIMARY KEY,
   codigo VARCHAR(30) NOT NULL UNIQUE,
   nombre VARCHAR(120) NOT NULL,
-  categoria ENUM('mom', 'wide', 'oxford', 'shorts') NOT NULL,
+  grupo ENUM('jeans', 'tela') NOT NULL DEFAULT 'jeans',
+  categoria VARCHAR(50) NOT NULL,
   precio DECIMAL(10,2) NOT NULL,
   etiqueta VARCHAR(30),
   imagen_url VARCHAR(255) NOT NULL,
@@ -30,7 +31,7 @@ CREATE TABLE IF NOT EXISTS productos (
 CREATE TABLE IF NOT EXISTS variantes_stock (
   id_variante INT AUTO_INCREMENT PRIMARY KEY,
   id_producto INT NOT NULL,
-  talle ENUM('34','36','38','40','42','44','46','48') NOT NULL,
+  talle ENUM('36','38','40','42','44','46','48') NOT NULL,
   stock_actual INT NOT NULL DEFAULT 0,
   stock_minimo INT NOT NULL DEFAULT 3,
   UNIQUE KEY uk_prod_talle (id_producto, talle),
@@ -116,19 +117,6 @@ BEGIN
 END //
 
 DELIMITER ;
-
-CREATE OR REPLACE VIEW vista_catalogo_vivo AS
-SELECT p.id_producto, p.codigo, p.nombre, p.categoria, p.precio, SUM(vs.stock_actual) AS stock_total
-FROM productos p
-LEFT JOIN variantes_stock vs ON vs.id_producto = p.id_producto
-WHERE p.activo = 1
-GROUP BY p.id_producto;
-
-CREATE OR REPLACE VIEW vista_stock_critico AS
-SELECT p.codigo, p.nombre, vs.talle, vs.stock_actual
-FROM variantes_stock vs
-INNER JOIN productos p ON p.id_producto = vs.id_producto
-WHERE vs.stock_actual <= vs.stock_minimo;
 
 INSERT IGNORE INTO zonas_envio_caba (id_zona, nombre_zona, barrios, costo_envio) VALUES
 (1, 'Retiro Showroom', 'Flores', 0.00),

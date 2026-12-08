@@ -7,8 +7,7 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static("."));
 
-// [EDITAR ACÁ] Poné TU Gmail exacto (el mismo que pusiste en FUNCION/app.js)
-const ADMIN_EMAIL = "tu_correo_dueno@gmail.com";
+const ADMIN_EMAIL = "andysandovalruiz@gmail.com";
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST || "localhost",
@@ -18,7 +17,6 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME || "denim_femme_db"
 });
 
-// 1. Guarda automáticamente a cada persona que inicia sesión con Google
 app.post("/api/auth/google", async (req, res) => {
   try {
     const { google_id, nombre, email, foto } = req.body;
@@ -37,7 +35,6 @@ app.post("/api/auth/google", async (req, res) => {
   }
 });
 
-// 2. Devuelve el catálogo vivo desde MySQL
 app.get("/api/productos", async (req, res) => {
   try {
     const [prods] = await pool.query("SELECT * FROM productos WHERE activo = 1 ORDER BY id_producto DESC");
@@ -49,6 +46,7 @@ app.get("/api/productos", async (req, res) => {
       return {
         id: p.codigo,
         nombre: p.nombre,
+        grupo: p.grupo || "jeans",
         categoria: p.categoria,
         precio: Number(p.precio),
         etiqueta: p.etiqueta,
@@ -64,18 +62,18 @@ app.get("/api/productos", async (req, res) => {
   }
 });
 
-// 3. Publica un jean nuevo desde tu Panel Admin (solo si el Gmail es el tuyo)
 app.post("/api/productos", async (req, res) => {
   if ((req.headers["x-admin-email"] || "").toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
     return res.status(403).json({ error: "Acceso denegado." });
   }
   try {
-    const { id, nombre, categoria, precio, etiqueta, imagen, video, descripcion, stock } = req.body;
+    const { id, nombre, grupo, categoria, precio, etiqueta, imagen, video, descripcion, stock } = req.body;
     const [ins] = await pool.query(
-      "INSERT INTO productos (codigo, nombre, categoria, precio, etiqueta, imagen_url, video_url, descripcion) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-      [id, nombre, categoria, precio, etiqueta, imagen, video, descripcion]
+      "INSERT INTO productos (codigo, nombre, grupo, categoria, precio, etiqueta, imagen_url, video_url, descripcion) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      [id, nombre, grupo || "jeans", categoria, precio, etiqueta, imagen, video, descripcion]
     );
     for (const [talle, cant] of Object.entries(stock)) {
+      if (talle === "34") continue;
       await pool.query("INSERT INTO variantes_stock (id_producto, talle, stock_actual) VALUES (?, ?, ?)", [ins.insertId, talle, cant]);
     }
     res.json({ ok: true });
@@ -84,7 +82,6 @@ app.post("/api/productos", async (req, res) => {
   }
 });
 
-// 4. Guarda cada pedido y dispara los Triggers de MySQL para descontar stock solo
 app.post("/api/pedidos", async (req, res) => {
   const { email_cliente, nombre_cliente, zona, costo_envio, subtotal, total_unidades, items } = req.body;
   const conn = await pool.getConnection();
@@ -120,4 +117,4 @@ app.post("/api/pedidos", async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`MORENA funcionando en http://localhost:${PORT}`));
+app.listen(PORT, () => console.log(`MORENA STYLES funcionando en http://localhost:${PORT}`));
