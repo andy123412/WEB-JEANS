@@ -14,28 +14,39 @@ const CONFIG = {
 const SUBCATEGORIAS = {
   todos: [
     { id: "todos", label: "Todas las prendas" },
-    { id: "mom", label: "Mom & Straight" },
-    { id: "wide", label: "Wide Leg & Baggy" },
-    { id: "oxford", label: "Cargo & Oxford" },
+    { id: "mom", label: "Jeans Mom & Straight" },
+    { id: "wide", label: "Jeans Wide Leg & Baggy" },
+    { id: "oxford", label: "Jeans Cargo & Oxford" },
     { id: "shorts", label: "Shorts Denim" },
+    { id: "poplin", label: "Pantalón Poplin" },
+    { id: "fibrana", label: "Pantalón Fibrana" },
     { id: "lino-estampado", label: "Lino Estampado" },
     { id: "lino-liso", label: "Lino Liso" },
-    { id: "fibrana-poplin", label: "Fibrana & Poplin" },
-    { id: "palazzo", label: "Palazzo" }
+    { id: "palazzo", label: "Palazzo" },
+    { id: "remera-lisa", label: "Remeras Lisas" },
+    { id: "remera-estampada", label: "Remeras Estampadas" },
+    { id: "remera-oversize", label: "Remeras Oversize" }
   ],
   jeans: [
-    { id: "todos", label: "Todos los Jeans" },
+    { id: "todos", label: "Todos los Jeans (36-48)" },
     { id: "mom", label: "Mom & Straight" },
     { id: "wide", label: "Wide Leg & Baggy" },
     { id: "oxford", label: "Cargo & Oxford" },
     { id: "shorts", label: "Shorts Denim" }
   ],
   tela: [
-    { id: "todos", label: "Todos los Pantalones de Tela" },
+    { id: "todos", label: "Todo Pantalón Poplin & Tela (1-5)" },
+    { id: "poplin", label: "Poplin" },
+    { id: "fibrana", label: "Fibrana" },
     { id: "lino-estampado", label: "Lino Estampado" },
     { id: "lino-liso", label: "Lino Liso" },
-    { id: "fibrana-poplin", label: "Fibrana & Poplin" },
     { id: "palazzo", label: "Palazzo" }
+  ],
+  remeras: [
+    { id: "todos", label: "Todas las Remeras Algodón Peinado (1-5)" },
+    { id: "remera-lisa", label: "Remera Lisa" },
+    { id: "remera-estampada", label: "Remera Estampada" },
+    { id: "remera-oversize", label: "Oversize & Básicas" }
   ]
 };
 
@@ -56,6 +67,21 @@ function esAdmin() {
     usuarioActual.email &&
     usuarioActual.email.toLowerCase() === CONFIG.adminEmail.toLowerCase()
   );
+}
+
+function obtenerTallesDePrenda(p) {
+  const grupo = (p && p.grupo) || "jeans";
+  if (grupo === "jeans") {
+    return ["36", "38", "40", "42", "44", "46", "48"];
+  }
+  // Pantalón Poplin/Fibrana/Tela y Remeras Algodón Peinado: talles 1 al 5
+  return ["1", "2", "3", "4", "5"];
+}
+
+function obtenerEtiquetaGrupo(grupo) {
+  if (grupo === "tela") return "PANTALÓN POPLIN & TELA";
+  if (grupo === "remeras") return "REMERAS ALGODÓN PEINADO";
+  return "JEANS";
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -271,14 +297,18 @@ function renderProductos() {
     lista = lista.filter(p => p.categoria === filtroCategoria);
   }
   if (filtroTalle !== "todos") {
-    lista = lista.filter(p => (p.stock && p.stock[filtroTalle] ? p.stock[filtroTalle] : 0) > 0);
+    lista = lista.filter(p => {
+      const tallesValidos = obtenerTallesDePrenda(p);
+      return tallesValidos.includes(filtroTalle) && (p.stock && p.stock[filtroTalle] ? p.stock[filtroTalle] : 0) > 0;
+    });
   }
   if (textoBusqueda.trim() !== "") {
     const q = textoBusqueda.toLowerCase();
     lista = lista.filter(p =>
       (p.nombre || "").toLowerCase().includes(q) ||
       (p.descripcion || "").toLowerCase().includes(q) ||
-      (p.categoria || "").toLowerCase().includes(q)
+      (p.categoria || "").toLowerCase().includes(q) ||
+      obtenerEtiquetaGrupo(p.grupo).toLowerCase().includes(q)
     );
   }
 
@@ -294,9 +324,9 @@ function renderProductos() {
 
   grid.innerHTML = lista.map(p => {
     const stockObj = p.stock || {};
-    const tallesOrdenados = ["36", "38", "40", "42", "44", "46", "48"];
+    const tallesOrdenados = obtenerTallesDePrenda(p);
     const tallesHTML = tallesOrdenados.map(talle => {
-      const cant = stockObj[talle] || 0;
+      const cant = stockObj[talle] !== undefined ? stockObj[talle] : 10;
       const sinStock = cant <= 0;
       return `<button class="size-chip ${sinStock ? "out" : ""}" data-talle="${talle}" ${sinStock ? "disabled" : ""}>${talle}</button>`;
     }).join("");
@@ -314,6 +344,8 @@ function renderProductos() {
       ? `<button class="btn-secondary" style="margin-top:6px;width:100%;border-color:#d93025;color:#d93025;" onclick="borrarProducto('${p.id}')">🗑 Borrar prenda</button>`
       : "";
 
+    const rangoTexto = (p.grupo || "jeans") === "jeans" ? "Talles 36 al 48" : "Talles 1 al 5";
+
     return `
       <article class="product-card" data-card-id="${p.id}">
         <div class="media-wrap" onclick="abrirModalProducto('${p.id}')">
@@ -323,7 +355,7 @@ function renderProductos() {
           ${videoHTML}
         </div>
         <div class="card-body">
-          <span class="card-cat">${p.grupo === "tela" ? "PANTALÓN DE TELA" : "JEANS"} • ${p.categoria}</span>
+          <span class="card-cat">${obtenerEtiquetaGrupo(p.grupo)} • ${rangoTexto}</span>
           <h3 class="card-title" style="cursor:pointer;" onclick="abrirModalProducto('${p.id}')">${p.nombre}</h3>
           <div class="card-price">${formatoPeso(p.precio)}</div>
           <div class="quick-sizes">${tallesHTML}</div>
@@ -352,7 +384,7 @@ function renderProductos() {
   });
 }
 
-// ================= MODAL CON CARRUSEL ARRASTRABLE (HASTA 10 FOTOS) + ZOOM =================
+// ================= MODAL CON CARRUSEL ARRASTRABLE + ZOOM =================
 function abrirModalProducto(id) {
   const p = productos.find(x => x.id === id);
   if (!p) return;
@@ -361,10 +393,12 @@ function abrirModalProducto(id) {
     ? p.imagenes
     : (p.imagen ? [p.imagen] : []);
 
-  const tallesOrdenados = ["36", "38", "40", "42", "44", "46", "48"];
+  const tallesOrdenados = obtenerTallesDePrenda(p);
+  const rangoLabel = (p.grupo || "jeans") === "jeans" ? "36 al 48" : "1 al 5";
+
   const tallesOpts = tallesOrdenados
-    .filter(t => (p.stock && p.stock[t] ? p.stock[t] : 0) > 0)
-    .map(t => `<option value="${t}">Talle ${t} (${p.stock[t]} disp.)</option>`)
+    .filter(t => (p.stock && p.stock[t] !== undefined ? p.stock[t] : 10) > 0)
+    .map(t => `<option value="${t}">Talle ${t} (${p.stock && p.stock[t] !== undefined ? p.stock[t] : 10} disp.)</option>`)
     .join("");
 
   const slidesHTML = listaImgs.map((src, idx) => `
@@ -406,16 +440,16 @@ function abrirModalProducto(id) {
         ${mediaExtra}
       </div>
       <div>
-        <span class="card-cat">${p.grupo === "tela" ? "PANTALÓN DE TELA" : "JEANS"} • ${p.categoria}</span>
+        <span class="card-cat">${obtenerEtiquetaGrupo(p.grupo)} • ${p.categoria}</span>
         <h2 style="margin:6px 0;">${p.nombre}</h2>
         <div class="card-price" style="margin-bottom:12px;">${formatoPeso(p.precio)}</div>
         <p style="margin-bottom:16px;color:#444;line-height:1.55;">${p.descripcion || "Confección mayorista MORENA STYLES."}</p>
-        <label style="font-weight:700;font-size:0.85rem;">Talle (36 al 48):</label>
+        <label style="font-weight:700;font-size:0.85rem;">Talle (${rangoLabel}):</label>
         <select id="modalTalle" style="width:100%;padding:10px;margin:6px 0 12px;border-radius:6px;border:1px solid #ccc;">${tallesOpts}</select>
         <label style="font-weight:700;font-size:0.85rem;">Cantidad:</label>
         <input id="modalCant" type="number" value="1" min="1" max="100000" style="width:100%;padding:10px;margin:6px 0 14px;border-radius:6px;border:1px solid #ccc;" />
         <button class="btn-primary full-width" onclick="agregarDesdeModal('${p.id}')">AGREGAR AL CARRITO</button>
-        <button class="btn-secondary full-width" onclick="agregarCurva('${p.id}')">⚡ AGREGAR CURVA COMPLETA (36 AL 48)</button>
+        <button class="btn-secondary full-width" onclick="agregarCurva('${p.id}')">⚡ AGREGAR CURVA COMPLETA (${rangoLabel.toUpperCase()})</button>
       </div>
     </div>`;
 
@@ -533,7 +567,6 @@ function inicializarCarruselModal(totalSlides) {
     actualizarVista();
   };
 
-  // Eventos táctiles (celular)
   box.addEventListener("touchstart", (e) => iniciarArrastre(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
   box.addEventListener("touchmove", (e) => {
     if (zoomed || Math.abs(e.touches[0].clientX - startX) > 10) e.preventDefault();
@@ -541,7 +574,6 @@ function inicializarCarruselModal(totalSlides) {
   }, { passive: false });
   box.addEventListener("touchend", terminarArrastre);
 
-  // Eventos de mouse (PC)
   box.addEventListener("mousedown", (e) => {
     if (e.target.tagName === "BUTTON") return;
     iniciarArrastre(e.clientX, e.clientY);
@@ -579,8 +611,9 @@ function agregarCurva(id) {
   }
   const p = productos.find(x => x.id === id);
   if (!p) return;
-  ["36", "38", "40", "42", "44", "46", "48"].forEach(t => {
-    if ((p.stock[t] || 0) > 0) sumarAlCarrito(id, t, 1, false);
+  obtenerTallesDePrenda(p).forEach(t => {
+    const disp = p.stock && p.stock[t] !== undefined ? p.stock[t] : 10;
+    if (disp > 0) sumarAlCarrito(id, t, 1, false);
   });
   actualizarCarritoUI();
   document.getElementById("productModal").classList.add("hidden");
@@ -591,7 +624,7 @@ function sumarAlCarrito(id, talle, cantidad, abrir = true) {
   if (!usuarioActual) { pedirLoginParaComprar(); return; }
   const p = productos.find(x => x.id === id);
   if (!p) return;
-  const stockDisp = p.stock[talle] || 0;
+  const stockDisp = p.stock && p.stock[talle] !== undefined ? p.stock[talle] : 10;
   const existente = carrito.find(item => item.id === id && item.talle === talle);
   const nuevaCant = (existente ? existente.cantidad : 0) + cantidad;
   if (nuevaCant > stockDisp) { alert(`Solo quedan ${stockDisp} unidades disponibles en talle ${talle}.`); return; }
@@ -608,7 +641,7 @@ function sumarAlCarrito(id, talle, cantidad, abrir = true) {
 function cambiarCantidad(index, delta) {
   const item = carrito[index];
   const prod = productos.find(p => p.id === item.id);
-  const maxStock = prod ? (prod.stock[item.talle] || 100000) : 100000;
+  const maxStock = prod && prod.stock && prod.stock[item.talle] !== undefined ? prod.stock[item.talle] : 100000;
   item.cantidad += delta;
   if (item.cantidad <= 0) carrito.splice(index, 1);
   else if (item.cantidad > maxStock) item.cantidad = maxStock;
@@ -764,13 +797,14 @@ function renderAdminListaProductos() {
 
   cont.innerHTML = productos.map(p => {
     const cantFotos = Array.isArray(p.imagenes) && p.imagenes.length ? p.imagenes.length : 1;
+    const rango = (p.grupo || "jeans") === "jeans" ? "36-48" : "1-5";
     return `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px;border:1px solid #e2e2e2;border-radius:8px;">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
           <img src="${p.imagen}" alt="${p.nombre}" style="width:46px;height:46px;object-fit:cover;border-radius:6px;flex-shrink:0;" />
           <div style="min-width:0;">
             <strong style="display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.nombre}</strong>
-            <span style="font-size:12px;color:#666;">${formatoPeso(p.precio)} • ${cantFotos} foto${cantFotos > 1 ? "s" : ""}</span>
+            <span style="font-size:12px;color:#666;">${formatoPeso(p.precio)} • Talles ${rango} • ${cantFotos} foto${cantFotos > 1 ? "s" : ""}</span>
           </div>
         </div>
         <button type="button" onclick="borrarProducto('${p.id}')" style="background:#d93025;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;flex-shrink:0;">
@@ -882,8 +916,19 @@ function configurarEventos() {
     else if (cadera <= 106) talle = 42;
     else if (cadera <= 111) talle = 44;
     else if (cadera <= 116) talle = 46;
-    out.textContent = `👉 Tu talle recomendado es: ${talle}`;
+    out.textContent = `👉 Tu talle de Jean recomendado es: ${talle}`;
   });
+
+  // Sincroniza subcategoría por defecto al cambiar de línea en el Admin
+  const admGrupoSel = document.getElementById("admGrupo");
+  const admCatSel = document.getElementById("admCat");
+  if (admGrupoSel && admCatSel) {
+    admGrupoSel.addEventListener("change", () => {
+      if (admGrupoSel.value === "jeans") admCatSel.value = "mom";
+      else if (admGrupoSel.value === "tela") admCatSel.value = "poplin";
+      else if (admGrupoSel.value === "remeras") admCatSel.value = "remera-lisa";
+    });
+  }
 
   document.getElementById("adminBtn").addEventListener("click", () => {
     if (!esAdmin()) return;
@@ -923,7 +968,7 @@ function configurarEventos() {
     });
   }
 
-  // Guardar nueva prenda con hasta 10 fotos
+  // Guardar nueva prenda con los talles correspondientes a su línea
   document.getElementById("adminForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!esAdmin()) return;
@@ -943,6 +988,10 @@ function configurarEventos() {
     }
 
     const grupoSel = document.getElementById("admGrupo").value;
+    const stockSegunLinea = grupoSel === "jeans"
+      ? { "36": 10, "38": 12, "40": 12, "42": 10, "44": 8, "46": 6, "48": 4 }
+      : { "1": 10, "2": 12, "3": 12, "4": 10, "5": 8 };
+
     const nuevo = {
       id: `${grupoSel}-${Date.now().toString().slice(-5)}`,
       nombre: document.getElementById("admNombre").value.trim(),
@@ -954,7 +1003,7 @@ function configurarEventos() {
       imagenes: listaImagenes,
       video: document.getElementById("admVid").value.trim(),
       descripcion: document.getElementById("admDesc").value.trim() || "Confección mujer MORENA STYLES calidad premium.",
-      stock: { "36": 10, "38": 12, "40": 12, "42": 10, "44": 8, "46": 6, "48": 4 }
+      stock: stockSegunLinea
     };
 
     const msgBox = document.getElementById("adminSuccessMsg");

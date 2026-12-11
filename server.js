@@ -9,7 +9,6 @@ app.use(cors());
 app.use(express.json({ limit: "35mb" }));
 app.use(express.static("."));
 
-// Correo Gmail dueño (único autorizado para agregar o borrar prendas)
 const ADMIN_EMAIL = "andysandovalruiz@gmail.com";
 const MAX_FOTOS = 10;
 
@@ -17,6 +16,36 @@ const MONGODB_URI = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/morena
 
 function esAdmin(req) {
   return (req.headers["x-admin-email"] || "").trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
+}
+
+function crearStockPorDefecto(grupo) {
+  if (grupo === "jeans") {
+    return { "36": 10, "38": 12, "40": 12, "42": 10, "44": 8, "46": 6, "48": 4 };
+  }
+  // Pantalón Poplin/Fibrana/Tela y Remeras Algodón Peinado: talles 1 al 5
+  return { "1": 10, "2": 12, "3": 12, "4": 10, "5": 8 };
+}
+
+function normalizarStockSegunGrupo(grupo, stockRaw) {
+  const s = stockRaw || {};
+  if (grupo === "jeans") {
+    return {
+      "36": Number(s["36"] ?? 10),
+      "38": Number(s["38"] ?? 12),
+      "40": Number(s["40"] ?? 12),
+      "42": Number(s["42"] ?? 10),
+      "44": Number(s["44"] ?? 8),
+      "46": Number(s["46"] ?? 6),
+      "48": Number(s["48"] ?? 4)
+    };
+  }
+  return {
+    "1": Number(s["1"] ?? 10),
+    "2": Number(s["2"] ?? 12),
+    "3": Number(s["3"] ?? 12),
+    "4": Number(s["4"] ?? 10),
+    "5": Number(s["5"] ?? 8)
+  };
 }
 
 // ================= MODELOS DE MONGODB =================
@@ -34,7 +63,7 @@ const clienteSchema = new mongoose.Schema({
 const productoSchema = new mongoose.Schema({
   codigo: { type: String, required: true, unique: true },
   nombre: { type: String, required: true },
-  grupo: { type: String, enum: ["jeans", "tela"], default: "jeans" },
+  grupo: { type: String, enum: ["jeans", "tela", "remeras"], default: "jeans" },
   categoria: { type: String, required: true },
   precio: { type: Number, required: true },
   etiqueta: String,
@@ -43,15 +72,7 @@ const productoSchema = new mongoose.Schema({
   video_url: { type: String, default: "" },
   descripcion: String,
   activo: { type: Boolean, default: true },
-  stock: {
-    "36": { type: Number, default: 0 },
-    "38": { type: Number, default: 0 },
-    "40": { type: Number, default: 0 },
-    "42": { type: Number, default: 0 },
-    "44": { type: Number, default: 0 },
-    "46": { type: Number, default: 0 },
-    "48": { type: Number, default: 0 }
-  }
+  stock: { type: mongoose.Schema.Types.Mixed, default: {} }
 }, { timestamps: true });
 
 const historialStockSchema = new mongoose.Schema({
@@ -100,19 +121,22 @@ async function cargarCatalogoInicialSiEstaVacio() {
     const raw = fs.readFileSync(rutaJson, "utf-8");
     const lista = JSON.parse(raw);
 
-    const docs = lista.map(p => ({
-      codigo: p.id,
-      nombre: p.nombre,
-      grupo: p.grupo || "jeans",
-      categoria: p.categoria,
-      precio: p.precio,
-      etiqueta: p.etiqueta,
-      imagen_url: p.imagen,
-      imagenes: Array.isArray(p.imagenes) && p.imagenes.length ? p.imagenes.slice(0, MAX_FOTOS) : [p.imagen],
-      video_url: p.video || "",
-      descripcion: p.descripcion,
-      stock: p.stock
-    }));
+    const docs = lista.map(p => {
+      const grupo = p.grupo || "jeans";
+      return {
+        codigo: p.id,
+        nombre: p.nombre,
+        grupo,
+        categoria: p.categoria,
+        precio: p.precio,
+        etiqueta: p.etiqueta,
+        imagen_url: p.imagen,
+        imagenes: Array.isArray(p.imagenes) && p.imagenes.length ? p.imagenes.slice(0, MAX_FOTOS) : [p.imagen],
+        video_url: p.video || "",
+        descripcion: p.descripcion,
+        stock: normalizarStockSegunGrupo(grupo, p.stock)
+      };
+    });
 
     await Producto.insertMany(docs);
     console.log("Catálogo inicial cargado automáticamente en MongoDB.");
@@ -123,15 +147,13 @@ async function cargarCatalogoInicialSiEstaVacio() {
 
 // ================= RUTAS DE LA API =================
 
-// 1. Login con Google
 app.post("/api/auth/google", async (req, res) => {
   try {
     const { google_id, nombre, email, foto } = req.body;
     await Cliente.findOneAndUpdate(
       { email: email.toLowerCase() },
       {
-        $set: { google_id, nombre, foto_url: foto, ultimo_ingreso: new Date() },
-        $inc: { cantidad_ingresos: 1 }
+        $set: { google_id, nombre, foto_url: foto, ultimo_ingreso: new Date() },$inc: { cantidad_ingresos: 1 }
       },
       { upsert: true, new: true }
     );
@@ -141,18 +163,18 @@ app.post("/api/auth/google", async (req, res) => {
   }
 });
 
-// 2. Obtener productos activos con hasta 10 fotos
 app.get("/api/productos", async (req, res) => {
   try {
     const prods = await Producto.find({ activo: true }).sort({ createdAt: -1 });
     const resultado = prods.map(p => {
+      const grupo = p.grupo || "jeans";
       const listaImgs = Array.isArray(p.imagenes) && p.imagenes.length > 0
         ? p.imagenes
         : (p.imagen_url ? [p.imagen_url] : []);
       return {
         id: p.codigo,
         nombre: p.nombre,
-        grupo: p.grupo,
+        grupo,
         categoria: p.categoria,
         precio: p.precio,
         etiqueta: p.etiqueta,
@@ -160,7 +182,7 @@ app.get("/api/productos", async (req, res) => {
         imagenes: listaImgs,
         video: p.video_url || "",
         descripcion: p.descripcion,
-        stock: p.stock
+        stock: normalizarStockSegunGrupo(grupo, p.stock)
       };
     });
     res.json(resultado);
@@ -169,7 +191,6 @@ app.get("/api/productos", async (req, res) => {
   }
 });
 
-// 3. Crear producto con hasta 10 fotos (SOLO ADMIN)
 app.post("/api/productos", async (req, res) => {
   if (!esAdmin(req)) {
     return res.status(403).json({ error: "Acceso denegado: solo el administrador puede publicar." });
@@ -177,6 +198,7 @@ app.post("/api/productos", async (req, res) => {
 
   try {
     const { id, nombre, grupo, categoria, precio, etiqueta, imagen, imagenes, video, descripcion, stock } = req.body;
+    const grupoFinal = ["jeans", "tela", "remeras"].includes(grupo) ? grupo : "jeans";
     const listaImgs = Array.isArray(imagenes) && imagenes.length > 0
       ? imagenes.slice(0, MAX_FOTOS)
       : (imagen ? [imagen] : []);
@@ -185,15 +207,14 @@ app.post("/api/productos", async (req, res) => {
       return res.status(400).json({ error: "Debés cargar al menos 1 foto de la prenda." });
     }
 
-    const stockLimpio = stock && Object.keys(stock).length
-      ? { ...stock }
-      : { "36": 10, "38": 10, "40": 10, "42": 10, "44": 10, "46": 10, "48": 10 };
-    delete stockLimpio["34"];
+    const stockFinal = stock && Object.keys(stock).length
+      ? normalizarStockSegunGrupo(grupoFinal, stock)
+      : crearStockPorDefecto(grupoFinal);
 
     await Producto.create({
-      codigo: id || `prod-${Date.now()}`,
+      codigo: id || `${grupoFinal}-${Date.now()}`,
       nombre,
-      grupo: grupo || "jeans",
+      grupo: grupoFinal,
       categoria,
       precio: Number(precio),
       etiqueta: etiqueta || "NUEVO",
@@ -201,7 +222,7 @@ app.post("/api/productos", async (req, res) => {
       imagenes: listaImgs,
       video_url: video || "",
       descripcion: descripcion || "",
-      stock: stockLimpio
+      stock: stockFinal
     });
 
     res.json({ ok: true });
@@ -210,7 +231,6 @@ app.post("/api/productos", async (req, res) => {
   }
 });
 
-// 4. Borrar producto (SOLO ADMIN)
 app.delete("/api/productos/:id", async (req, res) => {
   if (!esAdmin(req)) {
     return res.status(403).json({ error: "Acceso denegado: solo el administrador puede borrar." });
@@ -227,7 +247,6 @@ app.delete("/api/productos/:id", async (req, res) => {
   }
 });
 
-// 5. Registrar pedido mayorista (>10 prendas)
 app.post("/api/pedidos", async (req, res) => {
   const { email_cliente, nombre_cliente, zona, costo_envio, subtotal, total_unidades, items } = req.body;
 
