@@ -384,14 +384,14 @@
     </div>
   </div>
 
-  <!-- Panel Admin exclusivo del dueño -->
-  <div id="adminModal" class="modal hidden">
-    <div class="modal-card">
+<div id="adminModal" class="modal hidden">
+    <div class="modal-card modal-lg">
       <button id="closeAdminModal" class="modal-close">✕</button>
       <h3>PANEL ADMINISTRADOR • MORENA STYLES</h3>
       <p class="muted" id="adminOwnerTag" style="margin-bottom:12px;"></p>
+
       <form id="adminForm" class="admin-form">
-        <input type="text" id="admNombre" placeholder="Nombre (ej: Palazzo Lino Estampado)" required />
+        <input type="text" id="admNombre" placeholder="Nombre (ej: Jean Wide Leg Celeste)" required />
         <select id="admGrupo" required>
           <option value="jeans">Línea: Jeans</option>
           <option value="tela">Línea: Pantalones de Tela / Ropa Larga</option>
@@ -410,13 +410,24 @@
             <option value="palazzo">Palazzo</option>
           </optgroup>
         </select>
-        <input type="number" id="admPrecio" placeholder="Precio (ej: 26500)" required />
-        <input type="text" id="admImg" placeholder="Ruta imagen (ej: ASSETS/banner4.jpg)" required />
+        <input type="number" id="admPrecio" placeholder="Precio sin puntos (ej: 26500)" required />
+
+        <label style="font-size:13px; font-weight:600; display:block; margin-top:4px;">
+          📸 Elegí foto desde tu celular o PC:
+        </label>
+        <input type="file" id="admFile" accept="image/*" />
+        <img id="admPreview" src="" alt="Vista previa" class="hidden" style="max-height:140px; border-radius:8px; object-fit:cover; margin:6px 0;" />
+
+        <input type="text" id="admImg" placeholder="O pegá ruta/link de imagen (ej: ASSETS/banner4.jpg)" />
         <input type="text" id="admVid" placeholder="Ruta video opcional (ej: ASSETS/video1.mp4)" />
-        <textarea id="admDesc" placeholder="Descripción corta (tela, caída, tiro)"></textarea>
-        <button type="submit" class="btn-primary full-width">PUBLICAR Y GUARDAR EN BASE DE DATOS</button>
+        <textarea id="admDesc" placeholder="Descripción completa (tela, caída, tiro, detalles que verá la clienta al tocar la prenda)" required></textarea>
+        <button type="submit" class="btn-primary full-width">PUBLICAR PRENDA EN LA TIENDA</button>
       </form>
       <p id="adminSuccessMsg" class="calc-result hidden" style="margin-top:10px;"></p>
+
+      <hr style="margin:18px 0; opacity:0.2;" />
+      <h4 style="margin-bottom:8px;">PRENDAS PUBLICADAS (TOCAR PARA BORRAR)</h4>
+      <div id="adminProductList" style="max-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
     </div>
   </div>
 

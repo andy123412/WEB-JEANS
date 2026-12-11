@@ -6,18 +6,20 @@ const path = require("path");
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 app.use(express.static("."));
 
-// [EDITAR ACÁ] Tu correo Gmail dueño (el único autorizado para el panel Admin)
+// Correo Gmail dueño (único autorizado para agregar o borrar prendas)
 const ADMIN_EMAIL = "andysandovalruiz@gmail.com";
 
-// Link de conexión: toma el de Render/Atlas en producción o usa MongoDB local si probás en tu PC
 const MONGODB_URI = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/morena_styles";
 
-// ================= MODELOS DE MONGODB (COLECCIONES) =================
+function esAdmin(req) {
+  return (req.headers["x-admin-email"] || "").trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
+}
 
-// 1. Clientes registrados con Google
+// ================= MODELOS DE MONGODB =================
+
 const clienteSchema = new mongoose.Schema({
   google_id: { type: String, required: true, unique: true },
   nombre: { type: String, required: true },
@@ -28,7 +30,6 @@ const clienteSchema = new mongoose.Schema({
   ultimo_ingreso: { type: Date, default: Date.now }
 });
 
-// 2. Catálogo de Jeans y Pantalones de Tela (talles 36 al 48)
 const productoSchema = new mongoose.Schema({
   codigo: { type: String, required: true, unique: true },
   nombre: { type: String, required: true },
@@ -51,7 +52,6 @@ const productoSchema = new mongoose.Schema({
   }
 }, { timestamps: true });
 
-// 3. Historial de movimientos de stock
 const historialStockSchema = new mongoose.Schema({
   codigo_producto: String,
   nombre_producto: String,
@@ -62,7 +62,6 @@ const historialStockSchema = new mongoose.Schema({
   fecha: { type: Date, default: Date.now }
 });
 
-// 4. Pedidos mayoristas CABA
 const pedidoSchema = new mongoose.Schema({
   cliente_nombre: { type: String, required: true },
   cliente_email: { type: String, required: true },
@@ -89,7 +88,7 @@ const Producto = mongoose.model("Producto", productoSchema);
 const HistorialStock = mongoose.model("HistorialStock", historialStockSchema);
 const Pedido = mongoose.model("Pedido", pedidoSchema);
 
-// ================= CARGA INICIAL AUTOMÁTICA DESDE productos.json =================
+// ================= CARGA INICIAL AUTOMÁTICA =================
 async function cargarCatalogoInicialSiEstaVacio() {
   const cantidad = await Producto.countDocuments();
   if (cantidad > 0) return;
@@ -121,7 +120,7 @@ async function cargarCatalogoInicialSiEstaVacio() {
 
 // ================= RUTAS DE LA API =================
 
-// 1. Registrar o actualizar cliente que entra con Google
+// 1. Login con Google
 app.post("/api/auth/google", async (req, res) => {
   try {
     const { google_id, nombre, email, foto } = req.body;
@@ -139,7 +138,7 @@ app.post("/api/auth/google", async (req, res) => {
   }
 });
 
-// 2. Obtener todos los productos activos con su stock en vivo
+// 2. Obtener productos activos
 app.get("/api/productos", async (req, res) => {
   try {
     const prods = await Producto.find({ activo: true }).sort({ createdAt: -1 });
@@ -161,27 +160,29 @@ app.get("/api/productos", async (req, res) => {
   }
 });
 
-// 3. Crear nuevo producto desde el Panel Admin (solo dueño)
+// 3. Crear producto (SOLO ADMIN)
 app.post("/api/productos", async (req, res) => {
-  if ((req.headers["x-admin-email"] || "").toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
-    return res.status(403).json({ error: "Acceso denegado: no sos el administrador." });
+  if (!esAdmin(req)) {
+    return res.status(403).json({ error: "Acceso denegado: solo el administrador puede publicar." });
   }
 
   try {
     const { id, nombre, grupo, categoria, precio, etiqueta, imagen, video, descripcion, stock } = req.body;
-    const stockLimpio = { ...stock };
-    delete stockLimpio["34"]; // Asegura que nunca exista talle 34
+    const stockLimpio = stock && Object.keys(stock).length
+      ? { ...stock }
+      : { "36": 10, "38": 10, "40": 10, "42": 10, "44": 10, "46": 10, "48": 10 };
+    delete stockLimpio["34"];
 
     await Producto.create({
-      codigo: id,
+      codigo: id || `prod-${Date.now()}`,
       nombre,
       grupo: grupo || "jeans",
       categoria,
-      precio,
-      etiqueta,
+      precio: Number(precio),
+      etiqueta: etiqueta || "NUEVO",
       imagen_url: imagen,
       video_url: video || "",
-      descripcion,
+      descripcion: descripcion || "",
       stock: stockLimpio
     });
 
@@ -191,7 +192,24 @@ app.post("/api/productos", async (req, res) => {
   }
 });
 
-// 4. Registrar pedido, validar (>10 prendas) y descontar stock atómicamente
+// 4. Borrar producto (SOLO ADMIN)
+app.delete("/api/productos/:id", async (req, res) => {
+  if (!esAdmin(req)) {
+    return res.status(403).json({ error: "Acceso denegado: solo el administrador puede borrar." });
+  }
+
+  try {
+    const eliminado = await Producto.findOneAndDelete({ codigo: req.params.id });
+    if (!eliminado) {
+      return res.status(404).json({ error: "Prenda no encontrada." });
+    }
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 5. Registrar pedido mayorista (>10 prendas)
 app.post("/api/pedidos", async (req, res) => {
   const { email_cliente, nombre_cliente, zona, costo_envio, subtotal, total_unidades, items } = req.body;
 
@@ -202,7 +220,6 @@ app.post("/api/pedidos", async (req, res) => {
   const descontados = [];
 
   try {
-    // Descuenta cada prenda solo si hay stock suficiente en ese talle
     for (const item of items) {
       const campoStock = `stock.${item.talle}`;
       const actualizado = await Producto.findOneAndUpdate(
@@ -224,7 +241,6 @@ app.post("/api/pedidos", async (req, res) => {
       });
     }
 
-    // Guarda el pedido confirmado
     const nuevoPedido = await Pedido.create({
       cliente_nombre: nombre_cliente,
       cliente_email: email_cliente,
@@ -242,7 +258,6 @@ app.post("/api/pedidos", async (req, res) => {
       }))
     });
 
-    // Registra auditoría de stock (equivalente al trigger de historial)
     await HistorialStock.insertMany(
       descontados.map(d => ({
         codigo_producto: d.codigo,
@@ -250,13 +265,12 @@ app.post("/api/pedidos", async (req, res) => {
         talle: d.talle,
         tipo: "VENTA",
         cantidad: -d.cantidad,
-        stock_resultante: d.stock_restante
+        stock_resultante: d.stock_resultante
       }))
     );
 
     res.json({ ok: true, id_pedido: nuevoPedido._id });
   } catch (err) {
-    // Si falló algún talle a mitad del pedido, devuelve el stock ya descontado
     for (const rev of descontados) {
       await Producto.updateOne(
         { codigo: rev.codigo },
