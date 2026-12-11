@@ -9,6 +9,119 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    .photo-count-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+    .carousel-box {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #f5f5f5;
+      touch-action: pan-y;
+      user-select: none;
+      cursor: grab;
+    }
+    .carousel-box:active { cursor: grabbing; }
+    .carousel-track {
+      display: flex;
+      transition: transform 0.28s ease-out;
+      will-change: transform;
+    }
+    .carousel-slide {
+      min-width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #f5f5f5;
+    }
+    .carousel-slide img {
+      width: 100%;
+      max-height: 430px;
+      object-fit: cover;
+      pointer-events: none;
+      transition: transform 0.2s ease;
+    }
+    .carousel-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      z-index: 3;
+    }
+    .carousel-nav.prev { left: 10px; }
+    .carousel-nav.next { right: 10px; }
+    .carousel-counter {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.68);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      z-index: 3;
+    }
+    .carousel-zoom-btn {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      z-index: 3;
+    }
+    .carousel-thumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      justify-content: center;
+    }
+    .carousel-thumb {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      opacity: 0.6;
+      cursor: pointer;
+    }
+    .carousel-thumb.active {
+      border-color: #111;
+      opacity: 1;
+    }
+    .carousel-hint {
+      text-align: center;
+      font-size: 12px;
+      color: #666;
+      margin-top: 6px;
+    }
+  </style>
 </head>
 <body class="locked">
 
@@ -270,14 +383,12 @@
         </div>
         <div class="ship-card">
           <h3>🚚 Tarifas por Zona CABA</h3>
-          <!-- [EDITAR ACÁ] Tus zonas y precios de envío -->
           <p>Flores / Caballito / Almagro: <strong>$4.500</strong><br>
              Palermo / Belgrano / Recoleta: <strong>$5.500</strong><br>
              Devoto / Urquiza / Liniers / Sur: <strong>$6.500</strong></p>
         </div>
         <div class="ship-card">
           <h3>💳 Medios de Pago</h3>
-          <!-- [EDITAR ACÁ] Tu alias o CBU -->
           <p>Transferencia, Mercado Pago o efectivo al recibir en CABA. Alias: <strong>MORENA.STYLES.CABA</strong></p>
         </div>
       </div>
@@ -293,14 +404,12 @@
       </div>
       <div>
         <h4>CONTACTO</h4>
-        <!-- [EDITAR ACÁ] Tu teléfono, mail y showroom -->
         <p>📱 WhatsApp: +54 9 11 0000-0000</p>
         <p>📧 Email: ventas@morenastyles.com.ar</p>
         <p>📍 Showroom: Av. Avellaneda XXXX, Flores, CABA</p>
       </div>
       <div>
         <h4>REDES</h4>
-        <!-- [EDITAR ACÁ] Tus links reales -->
         <p><a href="https://instagram.com/tu_usuario_ig" target="_blank" rel="noopener">Instagram: @tu_usuario_ig</a></p>
         <p><a href="https://tiktok.com/@tu_usuario_tiktok" target="_blank" rel="noopener">TikTok: @tu_usuario_tiktok</a></p>
       </div>
@@ -384,7 +493,8 @@
     </div>
   </div>
 
-<div id="adminModal" class="modal hidden">
+  <!-- Panel Admin exclusivo del dueño (hasta 10 fotos por prenda) -->
+  <div id="adminModal" class="modal hidden">
     <div class="modal-card modal-lg">
       <button id="closeAdminModal" class="modal-close">✕</button>
       <h3>PANEL ADMINISTRADOR • MORENA STYLES</h3>
@@ -412,13 +522,19 @@
         </select>
         <input type="number" id="admPrecio" placeholder="Precio sin puntos (ej: 26500)" required />
 
-        <label style="font-size:13px; font-weight:600; display:block; margin-top:4px;">
-          📸 Elegí foto desde tu celular o PC:
-        </label>
-        <input type="file" id="admFile" accept="image/*" />
-        <img id="admPreview" src="" alt="Vista previa" class="hidden" style="max-height:140px; border-radius:8px; object-fit:cover; margin:6px 0;" />
+        <div style="border:1px dashed #bbb; padding:10px; border-radius:8px; background:#fafafa;">
+          <label style="font-size:13px; font-weight:700; display:block; margin-bottom:4px;">
+            📸 Fotos de distintos ángulos (hasta 10 fotos):
+          </label>
+          <p style="font-size:12px; color:#666; margin-bottom:8px;">
+            Podés seleccionar varias fotos juntas o ir agregándolas de a una desde tu galería.
+          </p>
+          <input type="file" id="admFiles" accept="image/*" multiple />
+          <p id="admPhotoCount" style="font-size:12px; font-weight:600; margin-top:6px;">Fotos cargadas: 0 / 10</p>
+          <div id="admPreviewList" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"></div>
+        </div>
 
-        <input type="text" id="admImg" placeholder="O pegá ruta/link de imagen (ej: ASSETS/banner4.jpg)" />
+        <input type="text" id="admImg" placeholder="O pegá rutas separadas por coma (ej: ASSETS/f1.jpg, ASSETS/f2.jpg)" />
         <input type="text" id="admVid" placeholder="Ruta video opcional (ej: ASSETS/video1.mp4)" />
         <textarea id="admDesc" placeholder="Descripción completa (tela, caída, tiro, detalles que verá la clienta al tocar la prenda)" required></textarea>
         <button type="submit" class="btn-primary full-width">PUBLICAR PRENDA EN LA TIENDA</button>

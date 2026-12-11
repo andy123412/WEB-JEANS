@@ -6,11 +6,12 @@ const path = require("path");
 
 const app = express();
 app.use(cors());
-app.use(express.json({ limit: "10mb" }));
+app.use(express.json({ limit: "35mb" }));
 app.use(express.static("."));
 
 // Correo Gmail dueño (único autorizado para agregar o borrar prendas)
 const ADMIN_EMAIL = "andysandovalruiz@gmail.com";
+const MAX_FOTOS = 10;
 
 const MONGODB_URI = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/morena_styles";
 
@@ -38,6 +39,7 @@ const productoSchema = new mongoose.Schema({
   precio: { type: Number, required: true },
   etiqueta: String,
   imagen_url: { type: String, required: true },
+  imagenes: { type: [String], default: [] },
   video_url: { type: String, default: "" },
   descripcion: String,
   activo: { type: Boolean, default: true },
@@ -106,6 +108,7 @@ async function cargarCatalogoInicialSiEstaVacio() {
       precio: p.precio,
       etiqueta: p.etiqueta,
       imagen_url: p.imagen,
+      imagenes: Array.isArray(p.imagenes) && p.imagenes.length ? p.imagenes.slice(0, MAX_FOTOS) : [p.imagen],
       video_url: p.video || "",
       descripcion: p.descripcion,
       stock: p.stock
@@ -138,36 +141,50 @@ app.post("/api/auth/google", async (req, res) => {
   }
 });
 
-// 2. Obtener productos activos
+// 2. Obtener productos activos con hasta 10 fotos
 app.get("/api/productos", async (req, res) => {
   try {
     const prods = await Producto.find({ activo: true }).sort({ createdAt: -1 });
-    const resultado = prods.map(p => ({
-      id: p.codigo,
-      nombre: p.nombre,
-      grupo: p.grupo,
-      categoria: p.categoria,
-      precio: p.precio,
-      etiqueta: p.etiqueta,
-      imagen: p.imagen_url,
-      video: p.video_url || "",
-      descripcion: p.descripcion,
-      stock: p.stock
-    }));
+    const resultado = prods.map(p => {
+      const listaImgs = Array.isArray(p.imagenes) && p.imagenes.length > 0
+        ? p.imagenes
+        : (p.imagen_url ? [p.imagen_url] : []);
+      return {
+        id: p.codigo,
+        nombre: p.nombre,
+        grupo: p.grupo,
+        categoria: p.categoria,
+        precio: p.precio,
+        etiqueta: p.etiqueta,
+        imagen: listaImgs[0] || "",
+        imagenes: listaImgs,
+        video: p.video_url || "",
+        descripcion: p.descripcion,
+        stock: p.stock
+      };
+    });
     res.json(resultado);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// 3. Crear producto (SOLO ADMIN)
+// 3. Crear producto con hasta 10 fotos (SOLO ADMIN)
 app.post("/api/productos", async (req, res) => {
   if (!esAdmin(req)) {
     return res.status(403).json({ error: "Acceso denegado: solo el administrador puede publicar." });
   }
 
   try {
-    const { id, nombre, grupo, categoria, precio, etiqueta, imagen, video, descripcion, stock } = req.body;
+    const { id, nombre, grupo, categoria, precio, etiqueta, imagen, imagenes, video, descripcion, stock } = req.body;
+    const listaImgs = Array.isArray(imagenes) && imagenes.length > 0
+      ? imagenes.slice(0, MAX_FOTOS)
+      : (imagen ? [imagen] : []);
+
+    if (listaImgs.length === 0) {
+      return res.status(400).json({ error: "Debés cargar al menos 1 foto de la prenda." });
+    }
+
     const stockLimpio = stock && Object.keys(stock).length
       ? { ...stock }
       : { "36": 10, "38": 10, "40": 10, "42": 10, "44": 10, "46": 10, "48": 10 };
@@ -180,7 +197,8 @@ app.post("/api/productos", async (req, res) => {
       categoria,
       precio: Number(precio),
       etiqueta: etiqueta || "NUEVO",
-      imagen_url: imagen,
+      imagen_url: listaImgs[0],
+      imagenes: listaImgs,
       video_url: video || "",
       descripcion: descripcion || "",
       stock: stockLimpio
@@ -265,7 +283,7 @@ app.post("/api/pedidos", async (req, res) => {
         talle: d.talle,
         tipo: "VENTA",
         cantidad: -d.cantidad,
-        stock_resultante: d.stock_resultante
+        stock_resultante: d.stock_restante
       }))
     );
 

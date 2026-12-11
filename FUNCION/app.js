@@ -3,6 +3,7 @@ const CONFIG = {
   whatsapp: "5491100000000",
   nombreMarca: "MORENA STYLES",
   superarCantidadJeans: 10, // Debe superar 10 (11 prendas o más)
+  maxFotosPorPrenda: 10,
   adminEmail: "andysandovalruiz@gmail.com",
   googleClientId: "996924824103-q5t0h75mmeth16vahbc785874ifavcf1.apps.googleusercontent.com",
   apiUrl: window.location.protocol.startsWith("http")
@@ -47,7 +48,7 @@ let filtroCategoria = "todos";
 let filtroTalle = "todos";
 let ordenActual = "destacados";
 let textoBusqueda = "";
-let imagenSubidaBase64 = "";
+let imagenesSubidasBase64 = [];
 
 function esAdmin() {
   return Boolean(
@@ -133,7 +134,6 @@ function verificarSesion() {
   const oldGuestBtn = document.getElementById("headerGuestLogin");
   if (oldGuestBtn) oldGuestBtn.remove();
 
-  // Caso 1: Todavía no eligió ni Google ni Invitado
   if (!usuarioActual && !modoInvitado) {
     document.getElementById("closeGateBtn").classList.add("hidden");
     gate.classList.remove("hidden");
@@ -143,7 +143,6 @@ function verificarSesion() {
     return;
   }
 
-  // Caso 2: Entró como Invitado
   if (!usuarioActual && modoInvitado) {
     gate.classList.add("hidden");
     document.body.classList.remove("locked");
@@ -159,7 +158,6 @@ function verificarSesion() {
     return;
   }
 
-  // Caso 3: Logueado con Google
   gate.classList.add("hidden");
   document.body.classList.remove("locked");
 
@@ -303,6 +301,11 @@ function renderProductos() {
       return `<button class="size-chip ${sinStock ? "out" : ""}" data-talle="${talle}" ${sinStock ? "disabled" : ""}>${talle}</button>`;
     }).join("");
 
+    const listaImgs = Array.isArray(p.imagenes) && p.imagenes.length > 0 ? p.imagenes : [p.imagen];
+    const badgeFotos = listaImgs.length > 1
+      ? `<span class="photo-count-badge">📷 ${listaImgs.length} fotos</span>`
+      : "";
+
     const videoHTML = p.video
       ? `<span class="video-badge">🎬 Video</span><video src="${p.video}" muted loop playsinline preload="none"></video>`
       : "";
@@ -315,7 +318,8 @@ function renderProductos() {
       <article class="product-card" data-card-id="${p.id}">
         <div class="media-wrap" onclick="abrirModalProducto('${p.id}')">
           ${p.etiqueta ? `<span class="tag-pill">${p.etiqueta}</span>` : ""}
-          <img src="${p.imagen}" alt="${p.nombre}" loading="lazy" />
+          <img src="${listaImgs[0]}" alt="${p.nombre}" loading="lazy" />
+          ${badgeFotos}
           ${videoHTML}
         </div>
         <div class="card-body">
@@ -325,7 +329,7 @@ function renderProductos() {
           <div class="quick-sizes">${tallesHTML}</div>
           <div class="card-actions">
             <button class="btn-primary" onclick="agregarRapido('${p.id}')">+ Agregar</button>
-            <button class="btn-secondary" style="margin-top:0" onclick="abrirModalProducto('${p.id}')">Ver descripción</button>
+            <button class="btn-secondary" style="margin-top:0" onclick="abrirModalProducto('${p.id}')">Ver fotos y desc.</button>
           </div>
           ${adminDeleteCardBtn}
         </div>
@@ -348,22 +352,59 @@ function renderProductos() {
   });
 }
 
-// ================= DETALLE Y DESCRIPCIÓN DE PRENDA =================
+// ================= MODAL CON CARRUSEL ARRASTRABLE (HASTA 10 FOTOS) + ZOOM =================
 function abrirModalProducto(id) {
   const p = productos.find(x => x.id === id);
   if (!p) return;
+
+  const listaImgs = Array.isArray(p.imagenes) && p.imagenes.length > 0
+    ? p.imagenes
+    : (p.imagen ? [p.imagen] : []);
+
   const tallesOrdenados = ["36", "38", "40", "42", "44", "46", "48"];
   const tallesOpts = tallesOrdenados
     .filter(t => (p.stock && p.stock[t] ? p.stock[t] : 0) > 0)
     .map(t => `<option value="${t}">Talle ${t} (${p.stock[t]} disp.)</option>`)
     .join("");
+
+  const slidesHTML = listaImgs.map((src, idx) => `
+    <div class="carousel-slide">
+      <img src="${src}" alt="${p.nombre} foto ${idx + 1}" />
+    </div>
+  `).join("");
+
+  const flechasHTML = listaImgs.length > 1
+    ? `<button type="button" class="carousel-nav prev" id="carPrev">❮</button>
+       <button type="button" class="carousel-nav next" id="carNext">❯</button>`
+    : "";
+
+  const thumbsHTML = listaImgs.length > 1
+    ? `<div class="carousel-thumbs">
+        ${listaImgs.map((src, idx) => `
+          <img src="${src}" class="carousel-thumb ${idx === 0 ? "active" : ""}" data-idx="${idx}" alt="Miniatura ${idx + 1}" />
+        `).join("")}
+       </div>
+       <p class="carousel-hint">👆 Arrastrá la foto hacia los lados para ver las ${listaImgs.length} imágenes</p>`
+    : `<p class="carousel-hint">🔍 Tocá "Zoom" para acercar y arrastrar la imagen</p>`;
+
   const mediaExtra = p.video
     ? `<video src="${p.video}" controls autoplay muted loop style="margin-top:10px;width:100%;border-radius:8px;"></video>`
     : "";
 
   document.getElementById("modalContent").innerHTML = `
     <div class="detail-grid">
-      <div class="detail-media"><img src="${p.imagen}" alt="${p.nombre}" />${mediaExtra}</div>
+      <div class="detail-media">
+        <div class="carousel-box" id="carouselBox">
+          <span class="carousel-counter" id="carCounter">1 / ${listaImgs.length}</span>
+          ${flechasHTML}
+          <div class="carousel-track" id="carouselTrack">
+            ${slidesHTML}
+          </div>
+          <button type="button" class="carousel-zoom-btn" id="carZoomBtn">🔍 Zoom</button>
+        </div>
+        ${thumbsHTML}
+        ${mediaExtra}
+      </div>
       <div>
         <span class="card-cat">${p.grupo === "tela" ? "PANTALÓN DE TELA" : "JEANS"} • ${p.categoria}</span>
         <h2 style="margin:6px 0;">${p.nombre}</h2>
@@ -377,7 +418,136 @@ function abrirModalProducto(id) {
         <button class="btn-secondary full-width" onclick="agregarCurva('${p.id}')">⚡ AGREGAR CURVA COMPLETA (36 AL 48)</button>
       </div>
     </div>`;
+
   document.getElementById("productModal").classList.remove("hidden");
+  inicializarCarruselModal(listaImgs.length);
+}
+
+function inicializarCarruselModal(totalSlides) {
+  const box = document.getElementById("carouselBox");
+  const track = document.getElementById("carouselTrack");
+  const counter = document.getElementById("carCounter");
+  const zoomBtn = document.getElementById("carZoomBtn");
+  const thumbs = document.querySelectorAll(".carousel-thumb");
+  if (!box || !track) return;
+
+  let indice = 0;
+  let zoomed = false;
+  let arrastrando = false;
+  let startX = 0;
+  let startY = 0;
+  let deltaX = 0;
+  let panX = 0;
+  let panY = 0;
+
+  const actualizarVista = () => {
+    track.style.transition = "transform 0.28s ease-out";
+    track.style.transform = `translateX(-${indice * 100}%)`;
+    if (counter) counter.textContent = `${indice + 1} / ${totalSlides}`;
+    thumbs.forEach((t, i) => t.classList.toggle("active", i === indice));
+    resetearZoom();
+  };
+
+  const resetearZoom = () => {
+    zoomed = false;
+    panX = 0;
+    panY = 0;
+    track.querySelectorAll("img").forEach(img => {
+      img.style.transform = "scale(1) translate(0px, 0px)";
+    });
+    if (zoomBtn) zoomBtn.textContent = "🔍 Zoom";
+  };
+
+  const aplicarPanZoom = () => {
+    const imgActual = track.querySelectorAll("img")[indice];
+    if (imgActual) {
+      imgActual.style.transform = `scale(2) translate(${panX}px, ${panY}px)`;
+    }
+  };
+
+  if (zoomBtn) {
+    zoomBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!zoomed) {
+        zoomed = true;
+        panX = 0;
+        panY = 0;
+        aplicarPanZoom();
+        zoomBtn.textContent = "➖ Alejar";
+      } else {
+        resetearZoom();
+      }
+    });
+  }
+
+  const prevBtn = document.getElementById("carPrev");
+  const nextBtn = document.getElementById("carNext");
+  if (prevBtn) prevBtn.addEventListener("click", (e) => { e.stopPropagation(); indice = (indice - 1 + totalSlides) % totalSlides; actualizarVista(); });
+  if (nextBtn) nextBtn.addEventListener("click", (e) => { e.stopPropagation(); indice = (indice + 1) % totalSlides; actualizarVista(); });
+
+  thumbs.forEach(thumb => {
+    thumb.addEventListener("click", () => {
+      indice = parseInt(thumb.dataset.idx, 10) || 0;
+      actualizarVista();
+    });
+  });
+
+  const iniciarArrastre = (x, y) => {
+    arrastrando = true;
+    startX = x;
+    startY = y;
+    deltaX = 0;
+    if (!zoomed) track.style.transition = "none";
+  };
+
+  const moverArrastre = (x, y) => {
+    if (!arrastrando) return;
+    deltaX = x - startX;
+    const deltaY = y - startY;
+
+    if (zoomed) {
+      panX = Math.max(-90, Math.min(90, panX + deltaX * 0.5));
+      panY = Math.max(-90, Math.min(90, panY + deltaY * 0.5));
+      startX = x;
+      startY = y;
+      aplicarPanZoom();
+      return;
+    }
+
+    if (totalSlides > 1) {
+      const porcentaje = (deltaX / box.offsetWidth) * 100;
+      track.style.transform = `translateX(calc(-${indice * 100}% + ${porcentaje}%))`;
+    }
+  };
+
+  const terminarArrastre = () => {
+    if (!arrastrando) return;
+    arrastrando = false;
+    if (zoomed) return;
+
+    const umbral = box.offsetWidth * 0.18;
+    if (totalSlides > 1) {
+      if (deltaX < -umbral && indice < totalSlides - 1) indice++;
+      else if (deltaX > umbral && indice > 0) indice--;
+    }
+    actualizarVista();
+  };
+
+  // Eventos táctiles (celular)
+  box.addEventListener("touchstart", (e) => iniciarArrastre(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  box.addEventListener("touchmove", (e) => {
+    if (zoomed || Math.abs(e.touches[0].clientX - startX) > 10) e.preventDefault();
+    moverArrastre(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: false });
+  box.addEventListener("touchend", terminarArrastre);
+
+  // Eventos de mouse (PC)
+  box.addEventListener("mousedown", (e) => {
+    if (e.target.tagName === "BUTTON") return;
+    iniciarArrastre(e.clientX, e.clientY);
+  });
+  window.addEventListener("mousemove", (e) => moverArrastre(e.clientX, e.clientY));
+  window.addEventListener("mouseup", terminarArrastre);
 }
 
 // ================= CARRITO Y PEDIDOS =================
@@ -426,8 +596,9 @@ function sumarAlCarrito(id, talle, cantidad, abrir = true) {
   const nuevaCant = (existente ? existente.cantidad : 0) + cantidad;
   if (nuevaCant > stockDisp) { alert(`Solo quedan ${stockDisp} unidades disponibles en talle ${talle}.`); return; }
 
+  const fotoPrincipal = (Array.isArray(p.imagenes) && p.imagenes[0]) ? p.imagenes[0] : p.imagen;
   if (existente) existente.cantidad = nuevaCant;
-  else carrito.push({ id: p.id, nombre: p.nombre, talle, precio: p.precio, imagen: p.imagen, cantidad });
+  else carrito.push({ id: p.id, nombre: p.nombre, talle, precio: p.precio, imagen: fotoPrincipal, cantidad });
 
   localStorage.setItem("carrito_morena", JSON.stringify(carrito));
   actualizarCarritoUI();
@@ -539,21 +710,21 @@ function cerrarCarrito() {
   document.getElementById("cartOverlay").classList.add("hidden");
 }
 
-// ================= PANEL ADMIN (COMPRIMIR FOTO Y BORRAR PRENDAS) =================
+// ================= PANEL ADMIN (SUBIR HASTA 10 FOTOS Y BORRAR PRENDAS) =================
 function comprimirImagenArchivo(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (ev) => {
       const img = new Image();
       img.onload = () => {
-        const maxAncho = 900;
+        const maxAncho = 800;
         const escala = Math.min(1, maxAncho / img.width);
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(img.width * escala);
         canvas.height = Math.round(img.height * escala);
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.78));
+        resolve(canvas.toDataURL("image/jpeg", 0.72));
       };
       img.onerror = reject;
       img.src = ev.target.result;
@@ -561,6 +732,26 @@ function comprimirImagenArchivo(file) {
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
+}
+
+function renderAdminPreviews() {
+  const cont = document.getElementById("admPreviewList");
+  const countEl = document.getElementById("admPhotoCount");
+  if (countEl) countEl.textContent = `Fotos cargadas: ${imagenesSubidasBase64.length} / ${CONFIG.maxFotosPorPrenda}`;
+  if (!cont) return;
+
+  cont.innerHTML = imagenesSubidasBase64.map((src, idx) => `
+    <div style="position:relative;width:74px;height:74px;">
+      <img src="${src}" alt="Foto ${idx + 1}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;border:1px solid #ccc;" />
+      <span style="position:absolute;bottom:2px;left:4px;background:rgba(0,0,0,0.7);color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;">#${idx + 1}</span>
+      <button type="button" onclick="quitarFotoAdmin(${idx})" style="position:absolute;top:-6px;right:-6px;background:#d93025;color:#fff;border:none;width:20px;height:20px;border-radius:50%;font-size:11px;cursor:pointer;">✕</button>
+    </div>
+  `).join("");
+}
+
+function quitarFotoAdmin(idx) {
+  imagenesSubidasBase64.splice(idx, 1);
+  renderAdminPreviews();
 }
 
 function renderAdminListaProductos() {
@@ -571,20 +762,23 @@ function renderAdminListaProductos() {
     return;
   }
 
-  cont.innerHTML = productos.map(p => `
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px;border:1px solid #e2e2e2;border-radius:8px;">
-      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-        <img src="${p.imagen}" alt="${p.nombre}" style="width:46px;height:46px;object-fit:cover;border-radius:6px;flex-shrink:0;" />
-        <div style="min-width:0;">
-          <strong style="display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.nombre}</strong>
-          <span style="font-size:12px;color:#666;">${formatoPeso(p.precio)} • ${p.categoria}</span>
+  cont.innerHTML = productos.map(p => {
+    const cantFotos = Array.isArray(p.imagenes) && p.imagenes.length ? p.imagenes.length : 1;
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px;border:1px solid #e2e2e2;border-radius:8px;">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <img src="${p.imagen}" alt="${p.nombre}" style="width:46px;height:46px;object-fit:cover;border-radius:6px;flex-shrink:0;" />
+          <div style="min-width:0;">
+            <strong style="display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.nombre}</strong>
+            <span style="font-size:12px;color:#666;">${formatoPeso(p.precio)} • ${cantFotos} foto${cantFotos > 1 ? "s" : ""}</span>
+          </div>
         </div>
+        <button type="button" onclick="borrarProducto('${p.id}')" style="background:#d93025;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;flex-shrink:0;">
+          🗑 Borrar
+        </button>
       </div>
-      <button type="button" onclick="borrarProducto('${p.id}')" style="background:#d93025;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;flex-shrink:0;">
-        🗑 Borrar
-      </button>
-    </div>
-  `).join("");
+    `;
+  }).join("");
 }
 
 async function borrarProducto(id) {
@@ -658,12 +852,10 @@ function configurarEventos() {
   document.getElementById("closeSearch").addEventListener("click", () => document.getElementById("searchBar").classList.add("hidden"));
   document.getElementById("searchInput").addEventListener("input", (e) => { textoBusqueda = e.target.value; renderProductos(); });
 
-  // Pestañas de línea (Todo / Jeans / Pantalones de Tela)
   document.querySelectorAll(".line-tab").forEach(tab => {
     tab.addEventListener("click", () => aplicarFiltros(tab.dataset.grupo, "todos"));
   });
 
-  // Links del menú y tarjetas rápidas
   document.querySelectorAll(".nav-link[data-cat], .fit-card").forEach(btn => {
     btn.addEventListener("click", () => {
       aplicarFiltros(btn.dataset.grupo || "todos", btn.dataset.cat || "todos");
@@ -679,7 +871,6 @@ function configurarEventos() {
   document.getElementById("sizeGuideBtn").addEventListener("click", () => document.getElementById("sizeModal").classList.remove("hidden"));
   document.getElementById("closeSizeModal").addEventListener("click", () => document.getElementById("sizeModal").classList.add("hidden"));
 
-  // Calculadora de talles (36 al 48)
   document.getElementById("calcSizeBtn").addEventListener("click", () => {
     const cadera = parseFloat(document.getElementById("calcCadera").value);
     const out = document.getElementById("calcResult");
@@ -694,39 +885,60 @@ function configurarEventos() {
     out.textContent = `👉 Tu talle recomendado es: ${talle}`;
   });
 
-  // Abrir / cerrar Panel Admin
   document.getElementById("adminBtn").addEventListener("click", () => {
     if (!esAdmin()) return;
     renderAdminListaProductos();
+    renderAdminPreviews();
     document.getElementById("adminModal").classList.remove("hidden");
   });
   document.getElementById("closeAdminModal").addEventListener("click", () => {
     document.getElementById("adminModal").classList.add("hidden");
   });
 
-  // Vista previa al elegir foto desde celular o PC
-  const fileInput = document.getElementById("admFile");
-  if (fileInput) {
-    fileInput.addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      imagenSubidaBase64 = await comprimirImagenArchivo(file);
-      const prev = document.getElementById("admPreview");
-      if (prev) {
-        prev.src = imagenSubidaBase64;
-        prev.classList.remove("hidden");
+  // Selección de hasta 10 fotos desde galería o PC
+  const filesInput = document.getElementById("admFiles");
+  if (filesInput) {
+    filesInput.addEventListener("change", async (e) => {
+      const archivos = Array.from(e.target.files || []);
+      if (!archivos.length) return;
+
+      const disponibles = CONFIG.maxFotosPorPrenda - imagenesSubidasBase64.length;
+      if (disponibles <= 0) {
+        alert(`Ya cargaste el máximo de ${CONFIG.maxFotosPorPrenda} fotos. Borrá alguna con la ✕ si querés cambiarla.`);
+        e.target.value = "";
+        return;
       }
+
+      if (archivos.length > disponibles) {
+        alert(`Solo se agregarán ${disponibles} foto${disponibles > 1 ? "s" : ""} para completar el límite de ${CONFIG.maxFotosPorPrenda}.`);
+      }
+
+      for (const file of archivos.slice(0, disponibles)) {
+        const b64 = await comprimirImagenArchivo(file);
+        imagenesSubidasBase64.push(b64);
+      }
+
+      e.target.value = "";
+      renderAdminPreviews();
     });
   }
 
-  // Guardar nueva prenda (solo Admin)
+  // Guardar nueva prenda con hasta 10 fotos
   document.getElementById("adminForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!esAdmin()) return;
 
-    const imagenFinal = imagenSubidaBase64 || document.getElementById("admImg").value.trim();
-    if (!imagenFinal) {
-      alert("Elegí una foto de tu galería o pegá una ruta de imagen.");
+    const rutasManuales = document.getElementById("admImg").value
+      .split(",")
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    const listaImagenes = imagenesSubidasBase64.length > 0
+      ? [...imagenesSubidasBase64]
+      : rutasManuales.slice(0, CONFIG.maxFotosPorPrenda);
+
+    if (listaImagenes.length === 0) {
+      alert(`Elegí al menos 1 foto de tu galería (hasta ${CONFIG.maxFotosPorPrenda}) o pegá una ruta de imagen.`);
       return;
     }
 
@@ -738,7 +950,8 @@ function configurarEventos() {
       categoria: document.getElementById("admCat").value,
       precio: parseInt(document.getElementById("admPrecio").value, 10),
       etiqueta: "NUEVO",
-      imagen: imagenFinal,
+      imagen: listaImagenes[0],
+      imagenes: listaImagenes,
       video: document.getElementById("admVid").value.trim(),
       descripcion: document.getElementById("admDesc").value.trim() || "Confección mujer MORENA STYLES calidad premium.",
       stock: { "36": 10, "38": 12, "40": 12, "42": 10, "44": 8, "46": 6, "48": 4 }
@@ -757,7 +970,7 @@ function configurarEventos() {
         msgBox.classList.remove("hidden");
         return;
       }
-      msgBox.textContent = "✅ Prenda publicada y guardada en la tienda.";
+      msgBox.textContent = `✅ Prenda publicada con ${listaImagenes.length} foto${listaImagenes.length > 1 ? "s" : ""}.`;
     } catch (_) {
       msgBox.textContent = "⚠️ Error de red al guardar en la base de datos.";
       msgBox.classList.remove("hidden");
@@ -770,12 +983,8 @@ function configurarEventos() {
     renderAdminListaProductos();
 
     e.target.reset();
-    imagenSubidaBase64 = "";
-    const prev = document.getElementById("admPreview");
-    if (prev) {
-      prev.src = "";
-      prev.classList.add("hidden");
-    }
+    imagenesSubidasBase64 = [];
+    renderAdminPreviews();
   });
 }
 
